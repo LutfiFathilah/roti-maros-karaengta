@@ -133,7 +133,13 @@ $("#form-pesanan").onsubmit = (e) => {
     `Kapan: ${f.kapan.trim()}`,
     f.catatan.trim() && `Catatan: ${f.catatan.trim()}`,
   ].join("\n").trim();
-  window.open(`https://wa.me/${TOKO.whatsapp}?text=${encodeURIComponent(pesan)}`, "_blank", "noopener");
+  const tautan = buat("a");
+  tautan.href = `https://wa.me/${TOKO.whatsapp}?text=${encodeURIComponent(pesan)}`;
+  tautan.target = "_blank";
+  tautan.rel = "noopener";
+  document.body.append(tautan);
+  tautan.click();
+  tautan.remove();
 };
 
 pilihRasa("pandan");
