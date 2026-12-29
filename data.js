@@ -1,6 +1,7 @@
 // ============================================================
 //  ISI WEB: ubah harga, menu, cabang, dan nomor WhatsApp di sini.
 //  Harga ditulis angka saja, tanpa titik. Contoh: 15000
+//  Kalau harganya belum pasti, tulis null. Di web akan muncul "Tanya harga".
 //  Setiap baris harus diakhiri tanda koma.
 // ============================================================
 
@@ -18,13 +19,23 @@ const MENU = [
     isi: [
       { nama: "Roti Maros Kukus Kaya Pandan", harga: 15000, foto: "assets/kukus-pandan.webp", label: "Best seller" },
       { nama: "Roti Maros Kukus Dobolo' Coklat", harga: 25000, foto: "assets/kukus-coklat.webp", label: "Best seller" },
+      { nama: "Roti Maros Kukus Lotong Keju", harga: null, foto: "assets/menu/kukus-lotong.webp" },
+      { nama: "Roti Maros Kukus Durian Montong", harga: null, foto: "assets/menu/kukus-durian.webp" },
     ],
   },
   {
     tombol: "Original",
-    kelompok: "Roti Maros Original",
+    kelompok: "Roti Original",
     isi: [
       { nama: "Roti Maros Original", harga: 20000, foto: "assets/menu/original.webp" },
+    ],
+  },
+  {
+    tombol: "Abon dan donat",
+    kelompok: "Abon Gulung dan Donat",
+    isi: [
+      { nama: "Roti Abon Gulung", harga: 60000, foto: "assets/menu/abon-gulung.webp" },
+      { nama: "Donat Manis", harga: 30000, foto: "assets/menu/donat.webp" },
     ],
   },
   {
@@ -46,14 +57,6 @@ const MENU = [
       { nama: "Roti Spesial Coklat", harga: 30000, foto: "assets/menu/spesial-coklat.webp" },
       { nama: "Roti Spesial Coklat Pisang", harga: 30000, foto: "assets/menu/spesial-coklat-pisang.webp" },
       { nama: "Roti Spesial Abon", harga: 35000, foto: "assets/menu/spesial-abon.webp" },
-    ],
-  },
-  {
-    tombol: "Abon dan donat",
-    kelompok: "Abon Gulung dan Donat",
-    isi: [
-      { nama: "Roti Abon Gulung", harga: 60000, foto: "assets/menu/abon-gulung.webp" },
-      { nama: "Donat Manis", harga: 30000, foto: "assets/menu/donat.webp" },
     ],
   },
   {

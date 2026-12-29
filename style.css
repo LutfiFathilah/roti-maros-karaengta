@@ -84,20 +84,38 @@ button { cursor: pointer; }
 /* Pilih rasa: papan berbingkai emas seperti billboard di guideline */
 .pilih-layar { background: var(--coklat); padding: clamp(.7rem, 1.8vw, 1.6rem); overflow: hidden; }
 .bingkai { position: relative; overflow: hidden; background: var(--merah); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 2.5rem; align-items: center; min-height: min(82vh, 760px); padding: 3.5rem clamp(1.8rem, 5vw, 5rem); }
-.bingkai::before { content: ""; position: absolute; inset: 0; background: var(--coklat); clip-path: circle(var(--bulat, 0%) at 72% 55%); transition: clip-path .7s cubic-bezier(.3,.7,.2,1); }
-html:not(.gerak) .pilih[data-rasa="coklat"] .bingkai::before { clip-path: circle(120% at 72% 55%); }
+.lapis { position: absolute; inset: 0; clip-path: circle(0% at 72% 60%); }
+.lapis[data-rasa="coklat"] { background: var(--oranye); }
+.lapis[data-rasa="lotong"] { background: #e6bd23; }
+.lapis[data-rasa="durian"] { background: #2b1208; }
+.lapis canvas { position: absolute; right: 0; top: 0; width: 60%; height: 100%; object-fit: cover; object-position: 50% 70%; -webkit-mask-image: linear-gradient(90deg, transparent, #000 26%); mask-image: linear-gradient(90deg, transparent, #000 26%); }
 .bingkai::after { content: ""; position: absolute; inset: 0; pointer-events: none; border: 44px solid transparent; border-image: url("assets/bingkai.svg") 44 / 44px stretch; }
 .pilih-teks { position: relative; z-index: 2; color: #fff; }
 .pilih h2 { color: var(--emas); font-size: clamp(2.6rem, 5.4vw, 5rem); }
 .pilih-teks p { max-width: 27rem; margin: 1rem 0 1.6rem; font-size: 1.25rem; min-height: 3.2em; }
-.rasa { display: flex; flex-wrap: wrap; gap: .4rem 1.8rem; margin-top: 1.4rem; }
+.rasa { display: grid; grid-template-columns: auto auto; justify-content: start; justify-items: start; gap: .2rem 1.8rem; margin-top: 1.4rem; }
 .rasa button { background: none; border: 0; border-bottom: 3px solid transparent; padding: .5rem 0; min-height: 44px; color: #fff; font-weight: 700; font-size: 1.35rem; }
 .rasa button[aria-pressed="true"] { border-color: var(--emas); color: var(--emas); }
 .pilih :focus-visible { outline-color: #fff; }
 .pilih-roti { display: grid; position: relative; z-index: 1; }
 .pilih-roti img { grid-area: 1 / 1; width: 100%; height: auto; align-self: center; transition: opacity .35s, transform .75s cubic-bezier(.2,1.2,.35,1); }
-html:not(.gerak) .pilih[data-rasa="pandan"] img[data-rasa="coklat"] { opacity: 0; transform: translateX(70%) rotate(16deg); }
-html:not(.gerak) .pilih[data-rasa="coklat"] img[data-rasa="pandan"] { opacity: 0; transform: translateX(-60%) rotate(-16deg); }
+html:not(.gerak) .lapis { transition: clip-path .7s cubic-bezier(.3,.7,.2,1); }
+html:not(.gerak) .pilih-roti img { opacity: 0; }
+html:not(.gerak) .pilih[data-rasa="pandan"] .lapis[data-rasa="pandan"] { clip-path: circle(125% at 72% 60%); }
+html:not(.gerak) .pilih[data-rasa="pandan"] .pilih-roti img[data-rasa="pandan"] { opacity: 1; }
+html:not(.gerak) .pilih[data-rasa="coklat"] .lapis[data-rasa="coklat"] { clip-path: circle(125% at 72% 60%); }
+html:not(.gerak) .pilih[data-rasa="coklat"] .pilih-roti img[data-rasa="coklat"] { opacity: 1; }
+html:not(.gerak) .pilih[data-rasa="lotong"] .lapis[data-rasa="lotong"] { clip-path: circle(125% at 72% 60%); }
+html:not(.gerak) .pilih[data-rasa="lotong"] .pilih-roti img[data-rasa="lotong"] { opacity: 1; }
+html:not(.gerak) .pilih[data-rasa="durian"] .lapis[data-rasa="durian"] { clip-path: circle(125% at 72% 60%); }
+html:not(.gerak) .pilih[data-rasa="durian"] .pilih-roti img[data-rasa="durian"] { opacity: 1; }
+/* Papan terang: tulisan dan bingkai jadi cokelat */
+.pilih:is([data-rasa="coklat"], [data-rasa="lotong"]) :is(.pilih-teks, h2, .rasa button) { color: var(--coklat); }
+.pilih:is([data-rasa="coklat"], [data-rasa="lotong"]) .rasa button[aria-pressed="true"] { border-color: var(--coklat); }
+.pilih:is([data-rasa="coklat"], [data-rasa="lotong"]) .tombol { background: var(--coklat); color: #fff; }
+.pilih:is([data-rasa="coklat"], [data-rasa="lotong"]) .bingkai::after { border-image-source: url("assets/bingkai-gelap.svg"); }
+.pilih:is([data-rasa="coklat"], [data-rasa="lotong"]) :focus-visible { outline-color: var(--coklat); }
+.pilih-teks, .pilih h2, .rasa button, .pilih .tombol { transition: color .25s, background .25s; }
 .aksara { position: absolute; z-index: 1; width: clamp(48px, 6vw, 88px); }
 .a1 { top: 12%; left: 42%; }
 .a2 { top: 9%; right: 7%; }
@@ -216,10 +234,10 @@ dialog input, dialog select, dialog textarea { width: 100%; padding: .65rem .8re
 .gerak .tuang canvas { will-change: transform; }
 .gerak .tuang-teks { position: absolute; left: var(--tepi); top: 0; bottom: 0; width: min(38rem, 48vw); }
 .gerak .tuang-teks li { left: 0; top: 36%; width: 100%; opacity: 0; transform: none; transition: none; }
-.gerak .pilih { position: relative; z-index: 2; height: 320vh; margin-top: -100vh; }
+.gerak .pilih { position: relative; z-index: 2; height: 640vh; margin-top: -100vh; }
 .gerak .pilih-layar { position: sticky; top: 0; height: 100vh; height: 100svh; display: grid; }
 .gerak .bingkai { min-height: 0; will-change: transform; }
-.gerak .bingkai::before, .gerak .pilih-roti img { transition: none; }
+.gerak .pilih-roti img { transition: none; }
 .gerak .pilih-roti img { will-change: transform; }
 .gerak .menu, .gerak .cerita { padding-bottom: calc(clamp(4rem, 8vw, 7rem) + 17vw); }
 .gerak .cerita { padding-bottom: 17vw; }
@@ -253,6 +271,8 @@ dialog input, dialog select, dialog textarea { width: 100%; padding: .65rem .8re
   .tuang-teks li.aktif { transform: none; }
   .tuang-teks p { font-size: 1.15rem; margin-top: .6rem; }
   .bingkai { grid-template-columns: minmax(0, 1fr); padding: 3rem 1.7rem 2.4rem; min-height: 0; gap: 0; }
+  .lapis canvas { width: 100%; height: 56%; top: auto; bottom: 0; object-position: 50% 80%; -webkit-mask-image: linear-gradient(transparent, #000 24%); mask-image: linear-gradient(transparent, #000 24%); }
+  .rasa button { font-size: 1.15rem; }
   .pilih-roti { margin: 1.2rem -.6rem 0; }
   .a2 { top: 4%; right: 8%; }
   .a1, .a3 { display: none; }
@@ -275,7 +295,8 @@ dialog input, dialog select, dialog textarea { width: 100%; padding: .65rem .8re
   .gerak .tuang canvas { right: auto; left: 50%; margin-left: -23.6svh; height: 84%; transform: none; }
   .gerak .tuang-teks { width: calc(100% - 2 * var(--tepi)); }
   .gerak .tuang-teks li { top: auto; bottom: 4.5rem; }
-  .gerak .pilih { height: 280vh; }
+  .gerak .pilih { height: 560vh; }
+  .gerak .pilih-roti { min-height: 0; }
   .gerak .bingkai { align-content: center; }
   .gerak .menu { padding-top: 6.5rem; }
 }

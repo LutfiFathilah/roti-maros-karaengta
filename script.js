@@ -5,7 +5,7 @@ const buat = (tag, kelas, teks) => {
   if (teks !== undefined) el.textContent = teks;
   return el;
 };
-const rupiah = (n) => "Rp" + n.toLocaleString("id-ID");
+const rupiah = (n) => (n === null ? "Tanya harga" : "Rp" + n.toLocaleString("id-ID"));
 
 const SEMUA = MENU.flatMap((k) => k.isi);
 const KUNCI = "karaengta-pesanan";
@@ -90,8 +90,14 @@ function ubah(nama, selisih) {
   tampilkan();
 }
 
-const isiPesanan = () => SEMUA.filter((m) => pesanan[m.nama]).map((m) => ({ ...m, n: pesanan[m.nama], sub: m.harga * pesanan[m.nama] }));
-const hitungTotal = (isi) => isi.reduce((t, m) => t + m.sub, 0);
+const isiPesanan = () => SEMUA.filter((m) => pesanan[m.nama]).map((m) => ({ ...m, n: pesanan[m.nama], sub: m.harga === null ? null : m.harga * pesanan[m.nama] }));
+// Total sebagai tulisan. Menu tanpa harga tidak ikut dijumlah, tapi disebutkan.
+const hitungTotal = (isi) => {
+  const pasti = isi.filter((m) => m.sub !== null);
+  const jumlah = rupiah(pasti.reduce((t, m) => t + m.sub, 0));
+  if (pasti.length === isi.length) return jumlah;
+  return pasti.length ? `${jumlah} + menu yang ditanya harganya` : "Tanya harga";
+};
 
 function tampilkan() {
   for (const m of SEMUA) {
@@ -102,13 +108,15 @@ function tampilkan() {
   const isi = isiPesanan();
   const box = isi.reduce((t, m) => t + m.n, 0);
   $("#bilah").hidden = !box;
-  $("#bilah-isi").textContent = box ? `${box} box, ${rupiah(hitungTotal(isi))}` : "";
+  $("#bilah-isi").textContent = box ? `${box} box, ${hitungTotal(isi)}` : "";
 }
 
 /* ---------- Pilih rasa ---------- */
 const RASA = {
   pandan: { menu: "Roti Maros Kukus Kaya Pandan", isi: "Roti kukus putih yang empuk, dengan kaya pandan di setiap sobekan." },
   coklat: { menu: "Roti Maros Kukus Dobolo' Coklat", isi: "Roti kukus cokelat yang lembut, dengan selai cokelat lumer di tengahnya." },
+  lotong: { menu: "Roti Maros Kukus Lotong Keju", isi: "Lotong artinya hitam. Roti kukus hitam pekat yang disiram saus keju." },
+  durian: { menu: "Roti Maros Kukus Durian Montong", isi: "Roti kukus kuning yang lembut, dengan selai dari durian montong." },
 };
 let rasa = "pandan";
 function pilihRasa(r) {
@@ -117,13 +125,13 @@ function pilihRasa(r) {
   $(".pilih").dataset.rasa = r;
   $("#pilih-isi").textContent = RASA[r].isi;
   $("#pilih-tambah").hidden = !m;
-  if (m) $("#pilih-tambah").textContent = `Tambah ke pesanan, ${rupiah(m.harga)}`;
+  if (m) $("#pilih-tambah").textContent = m.harga === null ? "Tambah ke pesanan" : `Tambah ke pesanan, ${rupiah(m.harga)}`;
   document.querySelectorAll(".rasa button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.rasa === r));
   document.querySelectorAll(".pilih-roti img").forEach((g) => g.setAttribute("aria-hidden", g.dataset.rasa !== r));
 }
 let keRasa = pilihRasa; // diganti saat gerak scroll aktif
 document.querySelectorAll(".rasa button").forEach((b) => (b.onclick = () => keRasa(b.dataset.rasa)));
-$("#pilih-tambah").onclick = (e) => { ubah(RASA[rasa].menu, 1); lompatkan(e.currentTarget, `assets/kukus-${rasa}.webp`); };
+$("#pilih-tambah").onclick = (e) => { ubah(RASA[rasa].menu, 1); lompatkan(e.currentTarget, (SEMUA.find((x) => x.nama === RASA[rasa].menu) || {}).foto); };
 
 /* ---------- Cabang ---------- */
 const jamWita = (new Date().getUTCHours() + 8) % 24;
@@ -153,7 +161,7 @@ $("#buka-pesanan").onclick = () => {
     li.append(buat("span", "", `${m.n} × ${m.nama}`), buat("span", "", rupiah(m.sub)));
     return li;
   }));
-  $("#total").textContent = rupiah(hitungTotal(isi));
+  $("#total").textContent = hitungTotal(isi);
   dialog.showModal();
 };
 $("#tutup-pesanan").onclick = () => dialog.close();
@@ -165,8 +173,8 @@ $("#form-pesanan").onsubmit = (e) => {
   const isi = isiPesanan();
   const pesan = [
     "Halo Karaengta, saya mau pesan:",
-    ...isi.map((m) => `- ${m.n} box ${m.nama} (${rupiah(m.sub)})`),
-    `Total: ${rupiah(hitungTotal(isi))}`,
+    ...isi.map((m) => `- ${m.n} box ${m.nama} (${m.sub === null ? "harganya berapa?" : rupiah(m.sub)})`),
+    `Total: ${hitungTotal(isi)}`,
     "",
     `Nama: ${f.nama.trim()}`,
     `Ambil di: ${f.cabang}`,
@@ -261,37 +269,52 @@ addEventListener("scroll", () => {
   }
 }, { passive: true });
 
-// Adegan tuang: 63 gambar, dicampur halus di antaranya
-const JUMLAH = 63;
-const gambarTuang = [];
+// Adegan yang digerakkan scroll: deretan gambar, dicampur halus di antaranya
+class Adegan {
+  constructor(kanvas, folder, jumlah) {
+    Object.assign(this, { kanvas, folder, jumlah, bingkai: 0, gambar: [], kuas: kanvas.getContext("2d") });
+    this.lukis = this.lukis.bind(this);
+  }
+  siap(i) {
+    const g = this.gambar[i];
+    return g && g.complete && g.naturalWidth;
+  }
+  lukis() {
+    let i = Math.floor(this.bingkai);
+    const sisa = this.bingkai - i;
+    while (i > 0 && !this.siap(i)) i--;
+    if (!this.siap(i)) return;
+    const { kuas, kanvas } = this;
+    kuas.globalAlpha = 1;
+    kuas.drawImage(this.gambar[i], 0, 0, kanvas.width, kanvas.height);
+    if (sisa > 0.02 && this.siap(i + 1)) {
+      kuas.globalAlpha = sisa;
+      kuas.drawImage(this.gambar[i + 1], 0, 0, kanvas.width, kanvas.height);
+    }
+  }
+  muat(dari = 0, sampai = this.jumlah) {
+    if (this.gambar.length) return;
+    for (let i = dari; i < sampai; i++) {
+      const g = new Image();
+      g.onload = this.lukis;
+      g.src = `assets/${this.folder}/${String(i).padStart(2, "0")}.webp`;
+      this.gambar[i] = g;
+    }
+  }
+  diam(i) {
+    this.bingkai = i;
+    this.muat(i, i + 1);
+  }
+}
 const kanvas = $("#kanvas");
-const kuas = kanvas.getContext("2d");
-const tuang = { bingkai: 0 };
-const siap = (i) => gambarTuang[i] && gambarTuang[i].complete && gambarTuang[i].naturalWidth;
-function lukis() {
-  let i = Math.floor(tuang.bingkai);
-  const sisa = tuang.bingkai - i;
-  while (i > 0 && !siap(i)) i--;
-  if (!siap(i)) return;
-  kuas.globalAlpha = 1;
-  kuas.drawImage(gambarTuang[i], 0, 0, kanvas.width, kanvas.height);
-  if (sisa > 0.02 && siap(i + 1)) {
-    kuas.globalAlpha = sisa;
-    kuas.drawImage(gambarTuang[i + 1], 0, 0, kanvas.width, kanvas.height);
-  }
-}
-function muatTuang(dari) {
-  for (let i = dari; i < JUMLAH; i++) {
-    const g = new Image();
-    g.onload = lukis;
-    g.src = `assets/tuang/${String(i).padStart(2, "0")}.webp`;
-    gambarTuang[i] = g;
-  }
-}
+const tuang = new Adegan(kanvas, "tuang", 63);
+const lotong = new Adegan($('.lapis[data-rasa="lotong"] canvas'), "lotong", 46);
+const durian = new Adegan($('.lapis[data-rasa="durian"] canvas'), "durian", 46);
 
 if (tenang || !window.gsap || !window.ScrollTrigger) {
-  tuang.bingkai = JUMLAH - 1;
-  muatTuang(JUMLAH - 1);
+  tuang.diam(tuang.jumlah - 1);
+  lotong.diam(33);
+  durian.diam(26);
 } else {
   gerakkan();
 }
@@ -301,7 +324,8 @@ function gerakkan() {
   document.documentElement.classList.add("gerak");
   gsap.registerPlugin(ScrollTrigger);
   ScrollTrigger.config({ ignoreMobileResize: true });
-  muatTuang(0);
+  tuang.muat();
+  ScrollTrigger.create({ trigger: "#pilih", start: "top 250%", onEnter: () => { lotong.muat(); durian.muat(); } });
 
   const sentuh = matchMedia("(pointer: coarse)").matches;
   const halus = sentuh ? 0.5 : true;
@@ -356,7 +380,7 @@ function gerakkan() {
     // roti gelap terbuka dari tengah roti terang
     .fromTo(".tuang", { clipPath: "circle(0% at 50% 60%)" }, { clipPath: "circle(125% at 50% 60%)", duration: 1.5, ease: "power1.in" }, 2.5)
     .fromTo(kanvas, { scale: 1.5, x: () => (sempit() ? 0 : -innerWidth * 0.22) }, { scale: 1, x: 0, duration: 2, ease: "power1.out" }, 2.5)
-    .to(tuang, { bingkai: JUMLAH - 1, duration: 5.4, onUpdate: lukis }, 3.1);
+    .to(tuang, { bingkai: tuang.jumlah - 1, duration: 5.4, onUpdate: tuang.lukis }, 3.1);
   babak.forEach((b, i) => {
     const mulai = 3.7 + i * 1.75;
     depan.fromTo(b, { y: 170, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.6, ease: "power1.out" }, mulai);
@@ -370,12 +394,16 @@ function gerakkan() {
     .fromTo(".bingkai", { scale: 0.5, rotation: -9 }, { scale: 1, rotation: 0, duration: 1, ease: "power1.out" }, 0)
     .fromTo(".pilih-layar", { backgroundColor: "rgba(60,15,7,0)" }, { backgroundColor: "rgba(60,15,7,1)", duration: 0.35 }, 0.65)
     .fromTo(pandan, { xPercent: 45, rotation: 24 }, { xPercent: 0, rotation: 0, duration: 1, ease: "power1.out" }, 0);
+  // Empat babak rasa. Angka adalah waktu di linimasa, bukan detik.
+  const BATAS = [["durian", 4.95], ["lotong", 2.35], ["coklat", 0.95], ["pandan", 0]];
+  const BERHENTI = { pandan: 0.02, coklat: 1.6, lotong: 3, durian: 5.6 };
   const ganti = gsap.timeline({
     defaults: { ease: "power1.inOut" },
     scrollTrigger: {
       trigger: "#pilih", start: "top top", end: "bottom bottom", scrub: halus,
       onUpdate: (s) => {
-        const r = s.progress > 0.5 ? "coklat" : "pandan";
+        const t = s.progress * ganti.duration();
+        const r = BATAS.find((b) => t >= b[1])[0];
         if (r !== rasa) pilihRasa(r);
       },
     },
@@ -383,19 +411,29 @@ function gerakkan() {
   const keluar = sempit() ? { xPercent: -150 } : { yPercent: -190 };
   const datang = sempit() ? { xPercent: 130 } : { yPercent: 190 };
   gsap.set(coklat, { ...datang, rotation: 30 });
+  const buka = (r, t) => ganti.fromTo(`.lapis[data-rasa="${r}"]`, { clipPath: "circle(0% at 72% 60%)" }, { clipPath: "circle(125% at 72% 60%)", duration: 1 }, t);
+  buka("coklat", 0.4);
   ganti
-    .to({}, { duration: 0.22 })
-    .fromTo(".bingkai", { "--bulat": "0%" }, { "--bulat": "125%", duration: 0.5 }, 0.22)
-    .to(pandan, { ...keluar, rotation: -34, duration: 0.5 }, 0.22)
-    .to(coklat, { xPercent: 0, yPercent: 0, rotation: 0, duration: 0.5 }, 0.3)
-    .fromTo(".a1", { y: 90, rotation: -30 }, { y: -90, rotation: 25, duration: 1, ease: "none" }, 0)
-    .fromTo(".a2", { y: -40, rotation: 20 }, { y: 110, rotation: -20, duration: 1, ease: "none" }, 0)
-    .fromTo(".a3", { x: -110, rotation: 15 }, { x: 130, rotation: -15, duration: 1, ease: "none" }, 0)
-    .to({}, { duration: 0.18 }, 0.82);
+    .to(pandan, { ...keluar, rotation: -34, duration: 1 }, 0.4)
+    .to(coklat, { xPercent: 0, yPercent: 0, rotation: 0, duration: 1 }, 0.55);
+  buka("lotong", 1.85);
+  ganti
+    .to(coklat, { ...keluar, rotation: -34, duration: 0.8 }, 1.85)
+    .fromTo(lotong.kanvas, { scale: 1.35 }, { scale: 1, duration: 1.5, ease: "power1.out" }, 1.85)
+    .to(lotong, { bingkai: lotong.jumlah - 1, duration: 1.9, ease: "none", onUpdate: lotong.lukis }, 2.4);
+  buka("durian", 4.45);
+  ganti
+    .fromTo(durian.kanvas, { scale: 1.35 }, { scale: 1, duration: 1.5, ease: "power1.out" }, 4.45)
+    .to(durian, { bingkai: durian.jumlah - 1, duration: 1.9, ease: "none", onUpdate: durian.lukis }, 5)
+    .to({}, { duration: 0.35 }, 6.9)
+    .fromTo(".a1", { y: 90, rotation: -30 }, { y: -90, rotation: 25, duration: 7.2, ease: "none" }, 0)
+    .fromTo(".a2", { y: -40, rotation: 20 }, { y: 110, rotation: -20, duration: 7.2, ease: "none" }, 0)
+    .fromTo(".a3", { x: -110, rotation: 15 }, { x: 130, rotation: -15, duration: 7.2, ease: "none" }, 0)
+    .to(".aksara", { autoAlpha: 0, duration: 0.4 }, 1.9);
   keRasa = (r) => {
     const st = ganti.scrollTrigger;
-    const y = r === "coklat" ? st.end - 2 : st.start + 2;
-    lenis ? lenis.scrollTo(y, { duration: 1.1 }) : scrollTo({ top: y, behavior: "smooth" });
+    const y = st.start + ((st.end - st.start) * BERHENTI[r]) / ganti.duration();
+    lenis ? lenis.scrollTo(y, { duration: 1.2 }) : scrollTo({ top: y, behavior: "smooth" });
   };
 
   // 3. Pita aksara

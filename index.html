@@ -13,7 +13,7 @@
 <link rel="preload" href="fonts/philosopher-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/hero.webp" as="image">
 <script>document.documentElement.classList.add("js")</script>
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 <a class="lompat" href="#menu">Langsung ke menu</a>
@@ -58,6 +58,9 @@
 
   <section class="pilih" id="pilih" data-rasa="pandan">
     <div class="pilih-layar"><div class="bingkai">
+      <div class="lapis" data-rasa="coklat"></div>
+      <div class="lapis" data-rasa="lotong"><canvas width="720" height="800" role="img" aria-label="Sepotong Roti Maros Kukus Lotong Keju diangkat dengan garpu"></canvas></div>
+      <div class="lapis" data-rasa="durian"><canvas width="720" height="800" role="img" aria-label="Sepotong Roti Maros Kukus Durian Montong diangkat di depan buah durian"></canvas></div>
       <img class="aksara a1" src="assets/aksara-ra.svg" alt="">
       <img class="aksara a2" src="assets/aksara-nga.svg" alt="">
       <img class="aksara a3" src="assets/aksara-ka.svg" alt="">
@@ -66,6 +69,8 @@
         <div class="rasa" role="group" aria-label="Pilih rasa">
           <button type="button" data-rasa="pandan" aria-pressed="true">Kaya Pandan</button>
           <button type="button" data-rasa="coklat" aria-pressed="false">Dobolo' Coklat</button>
+          <button type="button" data-rasa="lotong" aria-pressed="false">Lotong Keju</button>
+          <button type="button" data-rasa="durian" aria-pressed="false">Durian Montong</button>
         </div>
         <p id="pilih-isi" aria-live="polite"></p>
         <button type="button" class="tombol" id="pilih-tambah"></button>
@@ -166,7 +171,7 @@
 <script src="lib/lenis.min.js"></script>
 <script src="lib/gsap.min.js"></script>
 <script src="lib/ScrollTrigger.min.js"></script>
-<script src="data.js?v=7"></script>
-<script src="script.js?v=7"></script>
+<script src="data.js?v=8"></script>
+<script src="script.js?v=8"></script>
 </body>
 </html>
