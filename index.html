@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roti Maros Karaengta, pelopor Roti Maros Kukus sejak 1975</title>
+<meta name="description" content="Roti Maros kukus dan original, oleh-oleh khas Sulawesi Selatan. Lihat menu, pilih cabang, lalu pesan lewat WhatsApp.">
+<meta name="theme-color" content="#3C0F07">
+<meta property="og:title" content="Roti Maros Karaengta">
+<meta property="og:description" content="Pelopor Roti Maros Kukus. Pesan lewat WhatsApp, ambil di cabang terdekat.">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/logomark.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/philosopher-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="lompat" href="#menu">Langsung ke menu</a>
+
+<header class="atas">
+  <a class="atas-logo" href="#beranda"><img src="assets/logo-horizontal.svg" alt="Roti Maros Karaengta" width="215" height="60"></a>
+  <nav aria-label="Utama">
+    <a href="#menu">Menu</a>
+    <a href="#cerita">Cerita</a>
+    <a href="#cabang">Cabang</a>
+  </nav>
+</header>
+
+<main id="beranda">
+  <section class="hero" data-rasa="pandan">
+    <div class="bingkai">
+      <img class="aksara a1" src="assets/aksara-ra.svg" alt="">
+      <img class="aksara a2" src="assets/aksara-nga.svg" alt="">
+      <img class="aksara a3" src="assets/aksara-ka.svg" alt="">
+      <div class="hero-teks">
+        <h1>#1 Pelopor <span>Roti Maros Kukus</span></h1>
+        <p class="hero-isi" id="hero-isi" aria-live="polite"></p>
+        <div class="rasa" role="group" aria-label="Pilih rasa">
+          <button type="button" data-rasa="pandan" aria-pressed="true">Kaya Pandan</button>
+          <button type="button" data-rasa="coklat" aria-pressed="false">Dobolo' Coklat</button>
+        </div>
+        <button type="button" class="tombol" id="hero-tambah"></button>
+      </div>
+      <div class="hero-roti">
+        <img data-rasa="pandan" src="assets/kukus-pandan.webp" alt="Roti Maros Kukus Kaya Pandan di atas nampan" fetchpriority="high">
+        <img data-rasa="coklat" src="assets/kukus-coklat.webp" alt="Roti Maros Kukus Dobolo' Coklat di atas nampan">
+      </div>
+    </div>
+  </section>
+
+  <section class="menu" id="menu">
+    <div class="menu-kepala">
+      <h2>Menu dan harga</h2>
+      <p>Pilih jumlahnya, lalu kirim pesanan lewat WhatsApp. <span id="harga-per"></span></p>
+    </div>
+    <div class="menu-daftar" id="menu-daftar">
+      <noscript><p>Lihat menu dan pesan lewat <a href="https://wa.me/628114646565">WhatsApp 0811-4646-565</a>.</p></noscript>
+    </div>
+  </section>
+
+  <section class="cerita" id="cerita">
+    <div class="cerita-foto"><img src="assets/original.webp" alt="Roti Maros Original, roti sobek dengan isian selai" loading="lazy" width="921" height="1152"></div>
+    <div class="cerita-teks">
+      <h2>Resep keluarga dari Maros, sejak 1975</h2>
+      <p>Roti Maros Karaengta tumbuh dari tradisi keluarga dan resep turun-temurun. Roti sobeknya empuk, dan isinya selai kaya khas Maros.</p>
+      <p>Dari resep yang sama, kami jadi yang pertama mengukusnya. Roti Maros Kukus lebih lembut, tapi rasanya tetap rasa Maros yang sudah dikenal lintas generasi.</p>
+      <img class="papan" src="assets/rotinya-orang.svg" alt="Rotinya orang Sulawesi" loading="lazy">
+    </div>
+  </section>
+
+  <section class="cabang" id="cabang">
+    <div class="cabang-kepala">
+      <h2>Empat cabang, dari Maros sampai Makassar</h2>
+      <img src="assets/maskot.svg" alt="Maskot Karaengta memakai topi Patonro" loading="lazy">
+    </div>
+    <ul id="cabang-daftar"></ul>
+  </section>
+</main>
+
+<footer class="bawah">
+  <img class="patonro" src="assets/patonro.svg" alt="" loading="lazy">
+  <div class="bawah-isi">
+    <img src="assets/logo-gelap.svg" alt="Roti Maros Karaengta, sejak 1975" width="250" loading="lazy">
+    <ul>
+      <li><a href="https://wa.me/628114646565">WhatsApp 0811-4646-565</a></li>
+      <li><a href="https://instagram.com/rotimaroskaraengta">Instagram</a></li>
+      <li><a href="https://tiktok.com/@rotimaroskaraengta">TikTok</a></li>
+      <li><a href="https://www.facebook.com/profile.php?id=61561565944902">Facebook</a></li>
+    </ul>
+  </div>
+</footer>
+
+<div class="bilah" id="bilah" hidden>
+  <p id="bilah-isi" aria-live="polite"></p>
+  <button type="button" class="tombol" id="buka-pesanan">Lihat pesanan</button>
+</div>
+
+<dialog id="pesanan" aria-labelledby="pesanan-judul">
+  <form id="form-pesanan">
+    <div class="dialog-kepala">
+      <h2 id="pesanan-judul">Pesanan kamu</h2>
+      <button type="button" class="tutup" id="tutup-pesanan">Tutup</button>
+    </div>
+    <ul class="ringkas" id="ringkas"></ul>
+    <p class="total"><span>Total</span><strong id="total"></strong></p>
+    <label>Ambil di cabang
+      <select name="cabang" id="pilih-cabang" required></select>
+    </label>
+    <label>Nama
+      <input name="nama" autocomplete="name" required maxlength="60">
+    </label>
+    <label>Kapan diambil
+      <input name="kapan" placeholder="Contoh: besok jam 9 pagi" required maxlength="80">
+    </label>
+    <label>Catatan, boleh kosong
+      <textarea name="catatan" rows="2" maxlength="300"></textarea>
+    </label>
+    <button class="tombol" type="submit">Kirim lewat WhatsApp</button>
+    <p class="kecil">WhatsApp akan terbuka dengan pesan yang sudah terisi. Pembayaran dan ketersediaan dikonfirmasi admin di sana.</p>
+  </form>
+</dialog>
+
+<script src="data.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
