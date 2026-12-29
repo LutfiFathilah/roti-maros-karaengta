@@ -558,7 +558,7 @@ function gerakkan() {
   });
 
   // 6. Bagian berikutnya naik melengkung seperti punggung roti
-  for (const el of document.querySelectorAll(".cerita, .award, .cabang, .bawah")) {
+  for (const el of document.querySelectorAll(".cerita, .keluarga, .award, .cabang, .bawah")) {
     gsap.fromTo(el, { "--lengkung": "17vw" }, { "--lengkung": "0vw", ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "top 12%", scrub: halus } });
   }
 
@@ -568,6 +568,19 @@ function gerakkan() {
     .fromTo(".cerita-foto :is(img, video)", { scale: 1.45 }, { scale: 1 }, 0);
   gsap.fromTo(".cerita-foto :is(img, video)", { yPercent: -5 }, { yPercent: 5, ease: "none", scrollTrigger: { trigger: ".cerita-foto", start: "top bottom", end: "bottom top", scrub: halus } });
   gsap.fromTo(".cap", { scale: 2.3, opacity: 0, rotation: (i) => [-14, 16, -18][i] }, { scale: 1, opacity: 1, rotation: 0, stagger: 0.3, ease: "power2.in", scrollTrigger: { trigger: ".stiker", start: "top 100%", end: "top 66%", scrub: halus } });
+
+  // Tiga generasi: rel bergeser ke samping mengikuti scroll
+  const rel = $(".rel");
+  const jauh = () => rel.scrollWidth - innerWidth;
+  gsap.fromTo(pecah($(".keluarga h2")), { y: 110, rotation: 9, opacity: 0 }, { y: 0, rotation: 0, opacity: 1, stagger: 0.12, ease: "power1.out", scrollTrigger: { trigger: ".keluarga", start: "top 75%", end: "top 8%", scrub: halus } });
+  const geserRel = gsap.to(rel, { x: () => -jauh(), ease: "none", scrollTrigger: { trigger: ".keluarga", start: "top top", end: () => "bottom bottom+=" + innerWidth * 0.17, scrub: halus, invalidateOnRefresh: true } });
+  gsap.fromTo(".benang", { scaleX: 0.12 }, { scaleX: 1, ease: "none", scrollTrigger: { trigger: ".keluarga", start: "top 40%", end: () => "bottom bottom+=" + innerWidth * 0.17, scrub: halus, invalidateOnRefresh: true } });
+  document.querySelectorAll(".gen").forEach((g, i) => {
+    const st = (start, end) => ({ trigger: g, containerAnimation: geserRel, start, end, scrub: true });
+    gsap.fromTo(g.querySelector(".gen-foto"), { rotation: i % 2 ? -9 : 9, y: i % 2 ? -90 : 90 }, { rotation: i % 2 ? 1.2 : -1.2, y: 0, ease: "power1.out", scrollTrigger: st("left 105%", "left 40%") });
+    gsap.fromTo(g.querySelector("img"), { xPercent: 3 }, { xPercent: -3, ease: "none", scrollTrigger: st("left right", "right left") });
+    gsap.fromTo(g.querySelector(".gen-teks").children, { y: 60, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.15, ease: "power1.out", scrollTrigger: st(sempit() ? "left 70%" : "left 62%", sempit() ? "left 25%" : "left 22%") });
+  });
 
   // Award: tiga foto masuk satu per satu, lalu hujan aksara emas
   const hujan = $(".hujan");
