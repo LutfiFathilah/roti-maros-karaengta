@@ -47,7 +47,9 @@ MENU.forEach((k) => {
     foto.append(gambarProduk);
     if (m.label) foto.append(buat("span", "label", m.label));
     foto.append(jumlah);
-    produk.append(foto, buat("h4", "", m.nama), buat("p", "harga", rupiah(m.harga)));
+    const isi = buat("div", "isi");
+    isi.append(foto, buat("h4", "", m.nama), buat("p", "harga", rupiah(m.harga)));
+    produk.append(isi);
     kisi.append(produk);
     penghitung[m.nama] = { jumlah, n };
   }
@@ -61,6 +63,7 @@ function pilihKategori(i) {
   $("#menu-daftar").classList.toggle("satu", i >= 0);
   const diam = matchMedia("(prefers-reduced-motion: reduce)").matches;
   if ($("#menu-daftar").getBoundingClientRect().top < 0) $("#menu").scrollIntoView({ behavior: "instant" });
+  if (window.ScrollTrigger) ScrollTrigger.refresh();
   if (diam) return;
   document.querySelectorAll(".kelompok:not([hidden]) .produk").forEach((p, x) => {
     if (x < 12) p.animate([{ transform: `translateY(70px) rotate(${x % 2 ? 5 : -5}deg)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 480, delay: x * 45, easing: "cubic-bezier(.2,1.1,.35,1)", fill: "backwards" });
@@ -118,7 +121,8 @@ function pilihRasa(r) {
   document.querySelectorAll(".rasa button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.rasa === r));
   document.querySelectorAll(".pilih-roti img").forEach((g) => g.setAttribute("aria-hidden", g.dataset.rasa !== r));
 }
-document.querySelectorAll(".rasa button").forEach((b) => (b.onclick = () => pilihRasa(b.dataset.rasa)));
+let keRasa = pilihRasa; // diganti saat gerak scroll aktif
+document.querySelectorAll(".rasa button").forEach((b) => (b.onclick = () => keRasa(b.dataset.rasa)));
 $("#pilih-tambah").onclick = (e) => { ubah(RASA[rasa].menu, 1); lompatkan(e.currentTarget, `assets/kukus-${rasa}.webp`); };
 
 /* ---------- Cabang ---------- */
@@ -206,15 +210,6 @@ function lompatkan(dari, gambarnya = "assets/logomark.svg") {
   };
 }
 
-// Muncul sekali saat terlihat
-const pengamat = new IntersectionObserver((daftar) => {
-  for (const d of daftar) if (d.isIntersecting) {
-    d.target.classList.add("tampil");
-    pengamat.unobserve(d.target);
-  }
-}, { threshold: 0.12 });
-document.querySelectorAll(".produk, .cap, .intip, .patonro").forEach((el) => pengamat.observe(el));
-
 // Video depan
 const videoHero = $("#video-hero");
 const jeda = $("#jeda");
@@ -247,70 +242,213 @@ layar.onclose = () => videoPenuh.pause();
 
 // Pita aksara
 const pita = $("#pita");
-for (let i = 0; i < 36; i++) {
+for (let i = 0; i < 48; i++) {
   const g = buat("img");
   g.src = `assets/aksara-${["ka", "ra", "nga"][i % 3]}.svg`;
   g.alt = "";
   pita.append(g);
 }
 
-// Adegan tuang: 63 bingkai mengikuti scroll
+// Kepala halaman: sembunyi saat turun, muncul saat naik
+let scrollLama = 0;
+addEventListener("scroll", () => {
+  const y = scrollY;
+  const kepala = $(".atas");
+  kepala.classList.toggle("turun", y > innerHeight * 0.4);
+  if (Math.abs(y - scrollLama) > 4) {
+    kepala.classList.toggle("sembunyi", y > innerHeight * 0.4 && y > scrollLama);
+    scrollLama = y;
+  }
+}, { passive: true });
+
+// Adegan tuang: 63 gambar, dicampur halus di antaranya
 const JUMLAH = 63;
-const bingkai = [];
-const tuang = $("#tuang");
+const gambarTuang = [];
 const kanvas = $("#kanvas");
 const kuas = kanvas.getContext("2d");
-const langkah = [...document.querySelectorAll(".tuang-teks li")];
-let terakhir = -1;
-const siap = (i) => bingkai[i] && bingkai[i].complete && bingkai[i].naturalWidth;
-function gambar(i) {
-  let k = i;
-  while (k >= 0 && !siap(k)) k--;
-  if (k < 0 || k === terakhir) return;
-  terakhir = k;
-  kuas.drawImage(bingkai[k], 0, 0, kanvas.width, kanvas.height);
-}
-new IntersectionObserver(([d], o) => {
-  if (!d.isIntersecting) return;
-  o.disconnect();
-  for (let i = tenang ? JUMLAH - 1 : 0; i < JUMLAH; i++) {
-    const g = new Image();
-    g.onload = jadwalkan;
-    g.src = `assets/tuang/${String(i).padStart(2, "0")}.webp`;
-    bingkai[i] = g;
+const tuang = { bingkai: 0 };
+const siap = (i) => gambarTuang[i] && gambarTuang[i].complete && gambarTuang[i].naturalWidth;
+function lukis() {
+  let i = Math.floor(tuang.bingkai);
+  const sisa = tuang.bingkai - i;
+  while (i > 0 && !siap(i)) i--;
+  if (!siap(i)) return;
+  kuas.globalAlpha = 1;
+  kuas.drawImage(gambarTuang[i], 0, 0, kanvas.width, kanvas.height);
+  if (sisa > 0.02 && siap(i + 1)) {
+    kuas.globalAlpha = sisa;
+    kuas.drawImage(gambarTuang[i + 1], 0, 0, kanvas.width, kanvas.height);
   }
-}, { rootMargin: "120% 0px" }).observe(tuang);
-
-const geser = [...document.querySelectorAll("[data-geser]")];
-let menunggu = false, scrollLama = 0;
-function jadwalkan() {
-  if (menunggu) return;
-  menunggu = true;
-  requestAnimationFrame(() => {
-    menunggu = false;
-    const y = scrollY;
-    const kepala = $(".atas");
-    kepala.classList.toggle("turun", y > innerHeight * 0.6);
-    kepala.classList.toggle("sembunyi", y > innerHeight * 0.6 && y > scrollLama);
-    scrollLama = y;
-    if (tenang) return gambar(JUMLAH - 1);
-    pita.style.transform = `translateX(${-(y * 0.45) % 1200}px)`;
-    const r = tuang.getBoundingClientRect();
-    if (r.top < innerHeight && r.bottom > 0) {
-      const p = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)));
-      gambar(Math.round(Math.min(1, p / 0.9) * (JUMLAH - 1)));
-      const n = p < 0.3 ? 0 : p < 0.66 ? 1 : 2;
-      langkah.forEach((l, i) => {
-        l.classList.toggle("aktif", i === n);
-        l.classList.toggle("lewat", i < n);
-      });
-    }
-    for (const g of geser) {
-      const b = g.parentElement.getBoundingClientRect();
-      if (b.top < innerHeight && b.bottom > 0) g.style.transform = `translateY(${(b.top + b.height / 2 - innerHeight / 2) * +g.dataset.geser}px)`;
-    }
-  });
 }
-addEventListener("scroll", jadwalkan, { passive: true });
-addEventListener("resize", jadwalkan);
-jadwalkan();
+function muatTuang(dari) {
+  for (let i = dari; i < JUMLAH; i++) {
+    const g = new Image();
+    g.onload = lukis;
+    g.src = `assets/tuang/${String(i).padStart(2, "0")}.webp`;
+    gambarTuang[i] = g;
+  }
+}
+
+if (tenang || !window.gsap || !window.ScrollTrigger) {
+  tuang.bingkai = JUMLAH - 1;
+  muatTuang(JUMLAH - 1);
+} else {
+  gerakkan();
+}
+
+/* ---------- Gerak yang menempel ke scroll ---------- */
+function gerakkan() {
+  document.documentElement.classList.add("gerak");
+  gsap.registerPlugin(ScrollTrigger);
+  ScrollTrigger.config({ ignoreMobileResize: true });
+  muatTuang(0);
+
+  const sentuh = matchMedia("(pointer: coarse)").matches;
+  const halus = sentuh ? 0.5 : true;
+  let lenis = null;
+  if (window.Lenis && !sentuh) {
+    lenis = new Lenis({ lerp: 0.09, anchors: true });
+    lenis.on("scroll", ScrollTrigger.update);
+    gsap.ticker.add((t) => lenis.raf(t * 1000));
+    gsap.ticker.lagSmoothing(0);
+    for (const d of document.querySelectorAll("dialog")) {
+      new MutationObserver(() => (d.open ? lenis.stop() : lenis.start())).observe(d, { attributes: true, attributeFilter: ["open"] });
+    }
+  }
+  const sempit = () => innerWidth <= 860;
+  const layar = $(".layar");
+
+  // Letak video: awalnya di jendela sebagian layar, akhirnya memenuhi layar
+  const letak = (penuh) => {
+    const lw = layar.clientWidth, lh = layar.clientHeight;
+    const w = Math.max(lw, (lh * 9) / 16), h = (w * 16) / 9;
+    const k = penuh ? { x: 0, y: 0, w: lw, h: lh } : sempit() ? { x: 0, y: lh * 0.57, w: lw, h: lh * 0.43 } : { x: lw * 0.51, y: 0, w: lw * 0.49, h: lh };
+    const s = Math.max(k.w / w, k.h / h);
+    const jepit = (v, min, maks) => Math.min(maks, Math.max(min, v));
+    return {
+      scale: s,
+      x: jepit(k.x + k.w / 2 - (w * s) / 2, k.x + k.w - w * s, k.x),
+      y: jepit(k.y + k.h / 2 - h * s * 0.59, k.y + k.h - h * s, k.y),
+      potong: `inset(${k.y}px ${lw - k.x - k.w}px ${lh - k.y - k.h}px ${k.x}px)`,
+    };
+  };
+
+  // 1. Depan dan tuang: satu adegan panjang
+  const judul = gsap.utils.toArray(".hero h1 .naik");
+  const babak = gsap.utils.toArray(".tuang-teks li");
+  const depan = gsap.timeline({
+    defaults: { ease: "none" },
+    scrollTrigger: {
+      trigger: "#panggung", start: "top top", end: "bottom bottom", scrub: halus, invalidateOnRefresh: true,
+      onUpdate: (s) => {
+        const tertutup = s.progress > 0.42;
+        if (tertutup && !videoHero.paused) videoHero.pause();
+        else if (!tertutup && videoHero.paused && !dijeda) mainkan();
+      },
+    },
+  });
+  depan
+    .fromTo(videoHero, { x: () => letak(false).x, y: () => letak(false).y, scale: () => letak(false).scale }, { x: () => letak(true).x, y: () => letak(true).y, scale: () => letak(true).scale, duration: 2.4, ease: "power1.inOut" }, 0)
+    .fromTo(".hero-video", { clipPath: () => letak(false).potong }, { clipPath: () => letak(true).potong, duration: 2.4, ease: "power1.inOut" }, 0)
+    .to(judul, { xPercent: (i) => -130 - i * 25, rotation: -5, duration: 1.9, stagger: 0.12, ease: "power1.in" }, 0)
+    .to(".hero-teks > :not(h1)", { x: "-60vw", autoAlpha: 0, duration: 1.4, stagger: 0.1, ease: "power1.in" }, 0.1)
+    .to("#jeda", { autoAlpha: 0, duration: 0.3 }, 2.2)
+    // roti gelap terbuka dari tengah roti terang
+    .fromTo(".tuang", { clipPath: "circle(0% at 50% 60%)" }, { clipPath: "circle(125% at 50% 60%)", duration: 1.5, ease: "power1.in" }, 2.5)
+    .fromTo(kanvas, { scale: 1.5, x: () => (sempit() ? 0 : -innerWidth * 0.22) }, { scale: 1, x: 0, duration: 2, ease: "power1.out" }, 2.5)
+    .to(tuang, { bingkai: JUMLAH - 1, duration: 5.4, onUpdate: lukis }, 3.1);
+  babak.forEach((b, i) => {
+    const mulai = 3.7 + i * 1.75;
+    depan.fromTo(b, { y: 170, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.6, ease: "power1.out" }, mulai);
+    if (i < babak.length - 1) depan.to(b, { y: -170, autoAlpha: 0, duration: 0.6, ease: "power1.in" }, mulai + 1.3);
+  });
+  depan.to(kanvas, { scale: 1.12, yPercent: -4, duration: 1.6 }, 8.4).to(babak[2], { y: -120, duration: 1.6 }, 8.4);
+
+  // 2. Papan merah naik menutup adegan tuang, lalu rasa berganti mengikuti scroll
+  const [pandan, coklat] = gsap.utils.toArray(".pilih-roti img");
+  gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: "#pilih", start: "top bottom", end: "top top", scrub: halus } })
+    .fromTo(".bingkai", { scale: 0.5, rotation: -9 }, { scale: 1, rotation: 0, duration: 1, ease: "power1.out" }, 0)
+    .fromTo(".pilih-layar", { backgroundColor: "rgba(60,15,7,0)" }, { backgroundColor: "rgba(60,15,7,1)", duration: 0.35 }, 0.65)
+    .fromTo(pandan, { xPercent: 45, rotation: 24 }, { xPercent: 0, rotation: 0, duration: 1, ease: "power1.out" }, 0);
+  const ganti = gsap.timeline({
+    defaults: { ease: "power1.inOut" },
+    scrollTrigger: {
+      trigger: "#pilih", start: "top top", end: "bottom bottom", scrub: halus,
+      onUpdate: (s) => {
+        const r = s.progress > 0.5 ? "coklat" : "pandan";
+        if (r !== rasa) pilihRasa(r);
+      },
+    },
+  });
+  const keluar = sempit() ? { xPercent: -150 } : { yPercent: -190 };
+  const datang = sempit() ? { xPercent: 130 } : { yPercent: 190 };
+  gsap.set(coklat, { ...datang, rotation: 30 });
+  ganti
+    .to({}, { duration: 0.22 })
+    .fromTo(".bingkai", { "--bulat": "0%" }, { "--bulat": "125%", duration: 0.5 }, 0.22)
+    .to(pandan, { ...keluar, rotation: -34, duration: 0.5 }, 0.22)
+    .to(coklat, { xPercent: 0, yPercent: 0, rotation: 0, duration: 0.5 }, 0.3)
+    .fromTo(".a1", { y: 90, rotation: -30 }, { y: -90, rotation: 25, duration: 1, ease: "none" }, 0)
+    .fromTo(".a2", { y: -40, rotation: 20 }, { y: 110, rotation: -20, duration: 1, ease: "none" }, 0)
+    .fromTo(".a3", { x: -110, rotation: 15 }, { x: 130, rotation: -15, duration: 1, ease: "none" }, 0)
+    .to({}, { duration: 0.18 }, 0.82);
+  keRasa = (r) => {
+    const st = ganti.scrollTrigger;
+    const y = r === "coklat" ? st.end - 2 : st.start + 2;
+    lenis ? lenis.scrollTo(y, { duration: 1.1 }) : scrollTo({ top: y, behavior: "smooth" });
+  };
+
+  // 3. Pita aksara
+  gsap.fromTo(pita, { x: 0 }, { x: () => -innerWidth * 0.9, ease: "none", scrollTrigger: { trigger: ".pita", start: "top bottom", end: "bottom top", scrub: halus, invalidateOnRefresh: true } });
+
+  // 4. Tulisan besar: kata demi kata mengikuti scroll
+  const pecah = (el) => {
+    const kata = el.textContent.trim().split(/\s+/);
+    el.textContent = "";
+    return kata.map((k, i) => {
+      const s = buat("span", "kata", k);
+      if (i) el.append(" ");
+      el.append(s);
+      return s;
+    });
+  };
+  for (const el of document.querySelectorAll(".menu-kepala h2, .cerita h2, .cabang h2")) {
+    gsap.fromTo(pecah(el), { y: 110, rotation: 9, opacity: 0 }, { y: 0, rotation: 0, opacity: 1, stagger: 0.12, ease: "power1.out", scrollTrigger: { trigger: el, start: "top 98%", end: "top 58%", scrub: halus } });
+  }
+  for (const el of document.querySelectorAll(".cerita-teks > p")) {
+    gsap.fromTo(pecah(el), { opacity: 0.22 }, { opacity: 1, stagger: 0.1, ease: "none", scrollTrigger: { trigger: el, start: "top 88%", end: "bottom 58%", scrub: halus } });
+  }
+
+  // 5. Menu: tiap foto naik dengan kecepatan berbeda
+  document.querySelectorAll(".kisi").forEach((kisi) => {
+    [...kisi.children].forEach((p, i) => {
+      const kol = i % (sempit() ? 2 : 4);
+      gsap.fromTo(p.firstElementChild, { y: 90 + kol * 55, rotation: kol % 2 ? 7 : -7, scale: 0.82 }, { y: 0, rotation: 0, scale: 1, ease: "power1.out", scrollTrigger: { trigger: p, start: "top 104%", end: "top 66%", scrub: halus } });
+      gsap.fromTo(p.querySelector(".foto > img"), { yPercent: -7 }, { yPercent: 7, ease: "none", scrollTrigger: { trigger: p, start: "top bottom", end: "bottom top", scrub: halus } });
+    });
+  });
+
+  // 6. Bagian berikutnya naik melengkung seperti punggung roti
+  for (const el of document.querySelectorAll(".cerita, .cabang, .bawah")) {
+    gsap.fromTo(el, { "--lengkung": "17vw" }, { "--lengkung": "0vw", ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "top 12%", scrub: halus } });
+  }
+
+  // 7. Cerita: foto membesar dari celah kecil
+  gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: ".cerita-foto", start: "top 92%", end: "top 8%", scrub: halus } })
+    .fromTo(".cerita-foto", { clipPath: "inset(24% 26% 24% 26%)" }, { clipPath: "inset(0% 0% 0% 0%)", ease: "power1.inOut" }, 0)
+    .fromTo(".cerita-foto img", { scale: 1.45 }, { scale: 1 }, 0);
+  gsap.fromTo(".cerita-foto img", { yPercent: -8 }, { yPercent: 8, ease: "none", scrollTrigger: { trigger: ".cerita-foto", start: "top bottom", end: "bottom top", scrub: halus } });
+  gsap.fromTo(".cap", { scale: 2.3, opacity: 0, rotation: (i) => [-14, 16, -18][i] }, { scale: 1, opacity: 1, rotation: 0, stagger: 0.3, ease: "power2.in", scrollTrigger: { trigger: ".stiker", start: "top 95%", end: "top 48%", scrub: halus } });
+
+  // 8. Cabang: baris masuk bergantian dari kiri dan kanan, maskot naik
+  gsap.fromTo(".intip img", { yPercent: 105, rotation: -10 }, { yPercent: 0, rotation: 0, ease: "power1.out", scrollTrigger: { trigger: ".cabang-kepala", start: "top 72%", end: "bottom 62%", scrub: halus } });
+  document.querySelectorAll(".cabang li").forEach((li, i) => {
+    gsap.fromTo(li.children, { x: (i % 2 ? 1 : -1) * 160, opacity: 0 }, { x: 0, opacity: 1, stagger: 0.08, ease: "power1.out", scrollTrigger: { trigger: li, start: "top 98%", end: "top 70%", scrub: halus } });
+  });
+
+  // 9. Kaki: topi Patonro terbit
+  gsap.fromTo(".patonro", { yPercent: 75, rotation: 14 }, { yPercent: 0, rotation: 0, ease: "none", scrollTrigger: { trigger: ".bawah", start: "top bottom", end: "bottom bottom", scrub: halus } });
+
+  if (document.fonts) document.fonts.ready.then(() => ScrollTrigger.refresh());
+  addEventListener("load", () => ScrollTrigger.refresh());
+}

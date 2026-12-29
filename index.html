@@ -13,7 +13,7 @@
 <link rel="preload" href="fonts/philosopher-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/hero.webp" as="image">
 <script>document.documentElement.classList.add("js")</script>
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <a class="lompat" href="#menu">Langsung ke menu</a>
@@ -28,6 +28,7 @@
 </header>
 
 <main id="beranda">
+  <div class="panggung" id="panggung"><div class="layar">
   <section class="hero">
     <div class="hero-teks">
       <h1><span class="naik"><b>#1 Pelopor</b></span> <span class="naik"><b>Roti Maros</b></span> <span class="naik"><b>Kukus</b></span></h1>
@@ -39,11 +40,9 @@
     </div>
     <div class="hero-video">
       <video id="video-hero" muted loop playsinline preload="metadata" poster="assets/hero.webp" aria-label="Potongan daun pandan jatuh di sekitar Roti Maros Kukus Kaya Pandan"><source src="assets/hero.mp4" type="video/mp4"></video>
-      <button type="button" class="jeda" id="jeda">Jeda video</button>
     </div>
+    <button type="button" class="jeda" id="jeda">Jeda video</button>
   </section>
-
-  <div class="pita" aria-hidden="true"><div class="pita-isi" id="pita"></div></div>
 
   <section class="tuang" id="tuang" aria-label="Cara Roti Maros Kukus dibuat">
     <div class="tuang-layar">
@@ -55,12 +54,13 @@
       </ol>
     </div>
   </section>
+  </div></div>
 
-  <section class="pilih" data-rasa="pandan">
-    <div class="bingkai">
-      <img class="aksara a1" data-geser="-.12" src="assets/aksara-ra.svg" alt="">
-      <img class="aksara a2" data-geser=".16" src="assets/aksara-nga.svg" alt="">
-      <img class="aksara a3" data-geser="-.2" src="assets/aksara-ka.svg" alt="">
+  <section class="pilih" id="pilih" data-rasa="pandan">
+    <div class="pilih-layar"><div class="bingkai">
+      <img class="aksara a1" src="assets/aksara-ra.svg" alt="">
+      <img class="aksara a2" src="assets/aksara-nga.svg" alt="">
+      <img class="aksara a3" src="assets/aksara-ka.svg" alt="">
       <div class="pilih-teks">
         <h2>Mau yang mana dulu?</h2>
         <div class="rasa" role="group" aria-label="Pilih rasa">
@@ -74,8 +74,10 @@
         <img data-rasa="pandan" src="assets/kukus-pandan.webp" alt="Roti Maros Kukus Kaya Pandan di atas nampan" width="756" height="510">
         <img data-rasa="coklat" src="assets/kukus-coklat.webp" alt="Roti Maros Kukus Dobolo' Coklat di atas nampan" width="815" height="516">
       </div>
-    </div>
+    </div></div>
   </section>
+
+  <div class="pita" aria-hidden="true"><div class="pita-isi" id="pita"></div></div>
 
   <section class="menu" id="menu">
     <div class="menu-kepala">
@@ -89,15 +91,15 @@
   </section>
 
   <section class="cerita" id="cerita">
-    <div class="cerita-foto"><img data-geser="-.08" src="assets/sobek.webp" alt="Satu potong Roti Maros Kukus diangkat dari deretannya" loading="lazy" width="720" height="1280"></div>
+    <div class="cerita-foto"><img src="assets/sobek.webp" alt="Satu potong Roti Maros Kukus diangkat dari deretannya" loading="lazy" width="720" height="1280"></div>
     <div class="cerita-teks">
       <h2>Resep keluarga dari Maros, sejak 1975</h2>
       <p>Roti Maros Karaengta tumbuh dari tradisi keluarga dan resep turun-temurun. Roti sobeknya empuk, dan isinya selai kaya khas Maros.</p>
       <p>Dari resep yang sama, kami jadi yang pertama mengukusnya. Lebih lembut, tapi rasanya tetap rasa Maros yang sudah dikenal lintas generasi.</p>
       <div class="stiker">
-        <img class="cap" src="assets/rotinya-orang.svg" alt="Rotinya orang Sulawesi" loading="lazy">
-        <img class="cap" src="assets/tangan-roti.svg" alt="Emblem Roti Maros Karaengta 1975" loading="lazy">
-        <img class="cap" src="assets/oleh-oleh.svg" alt="Oleh-oleh khas Sulawesi" loading="lazy">
+        <img class="cap" src="assets/rotinya-orang.svg" alt="Rotinya orang Sulawesi" width="385" height="148">
+        <img class="cap" src="assets/tangan-roti.svg" alt="Emblem Roti Maros Karaengta 1975" width="239" height="183">
+        <img class="cap" src="assets/oleh-oleh.svg" alt="Oleh-oleh khas Sulawesi" width="305" height="125">
       </div>
     </div>
   </section>
@@ -106,7 +108,7 @@
     <div class="cabang-isi">
       <div class="cabang-kepala">
         <h2>Empat cabang, dari Maros sampai Makassar</h2>
-        <div class="intip"><img src="assets/maskot.svg" alt="Maskot Karaengta memakai topi Patonro" loading="lazy"></div>
+        <div class="intip"><img src="assets/maskot.svg" alt="Maskot Karaengta memakai topi Patonro" width="446" height="534"></div>
       </div>
       <ul id="cabang-daftar"></ul>
     </div>
@@ -114,9 +116,9 @@
 </main>
 
 <footer class="bawah">
-  <img class="patonro" src="assets/patonro.svg" alt="" loading="lazy">
+  <img class="patonro" src="assets/patonro.svg" alt="" width="785" height="703">
   <div class="bawah-isi">
-    <img src="assets/logo-gelap.svg" alt="Roti Maros Karaengta, sejak 1975" width="250" loading="lazy">
+    <img src="assets/logo-gelap.svg" alt="Roti Maros Karaengta, sejak 1975" width="640" height="307">
     <ul>
       <li><a href="https://wa.me/628114646565">WhatsApp 0811-4646-565</a></li>
       <li><a href="https://instagram.com/rotimaroskaraengta">Instagram</a></li>
@@ -131,7 +133,7 @@
   <button type="button" class="tombol" id="buka-pesanan">Lihat pesanan</button>
 </div>
 
-<dialog id="pesanan" aria-labelledby="pesanan-judul">
+<dialog id="pesanan" data-lenis-prevent aria-labelledby="pesanan-judul">
   <form id="form-pesanan">
     <div class="dialog-kepala">
       <h2 id="pesanan-judul">Pesanan kamu</h2>
@@ -161,7 +163,10 @@
   <button type="button" class="tombol" id="tutup-video">Tutup video</button>
 </dialog>
 
-<script src="data.js?v=5"></script>
-<script src="script.js?v=5"></script>
+<script src="lib/lenis.min.js"></script>
+<script src="lib/gsap.min.js"></script>
+<script src="lib/ScrollTrigger.min.js"></script>
+<script src="data.js?v=6"></script>
+<script src="script.js?v=6"></script>
 </body>
 </html>
