@@ -19,8 +19,8 @@ const MENU = [
     isi: [
       { nama: "Roti Maros Kukus Kaya Pandan", harga: 15000, foto: "assets/kukus-pandan.webp", label: "Best seller" },
       { nama: "Roti Maros Kukus Dobolo' Coklat", harga: 25000, foto: "assets/kukus-coklat.webp", label: "Best seller" },
-      { nama: "Roti Maros Kukus Lotong Keju", harga: null, foto: "assets/menu/kukus-lotong.webp" },
-      { nama: "Roti Maros Kukus Durian Montong", harga: null, foto: "assets/menu/kukus-durian.webp" },
+      { nama: "Roti Maros Kukus Lotong Keju", harga: null, foto: "assets/kukus-lotong.webp" },
+      { nama: "Roti Maros Kukus Durian Montong", harga: null, foto: "assets/kukus-durian.webp" },
     ],
   },
   {
