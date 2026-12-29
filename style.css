@@ -118,7 +118,7 @@ button { cursor: pointer; }
 .kategori button[aria-pressed="true"] { background: var(--emas); color: var(--coklat); }
 .menu-daftar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3.4rem 1.3rem; }
 .kelompok { grid-column: span var(--lebar); }
-.kelompok h3 { font-size: clamp(1.8rem, 3vw, 2.6rem); margin-bottom: 1.1rem; }
+.kelompok h3 { white-space: nowrap; font-size: clamp(1.8rem, 3vw, 2.6rem); margin-bottom: 1.1rem; }
 .satu .kelompok { grid-column: 1 / -1; min-height: 55vh; }
 .satu { --kolom: 4; }
 .kisi { display: grid; grid-template-columns: repeat(var(--kolom, var(--lebar)), minmax(0, 1fr)); gap: 2rem 1.3rem; }
