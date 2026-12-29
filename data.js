@@ -9,47 +9,71 @@ const TOKO = {
   hargaPer: "September 2025", // kapan daftar harga ini terakhir diperbarui
 };
 
+// tombol: nama singkat di pilihan kategori. foto: letak file gambarnya.
+// label boleh dihapus, atau diisi misalnya "Baru" atau "Best seller".
 const MENU = [
   {
-    kelompok: "Roti Maros",
+    tombol: "Kukus",
+    kelompok: "Roti Maros Kukus",
     isi: [
-      { nama: "Roti Maros Kukus Kaya Pandan", harga: 15000 },
-      { nama: "Roti Maros Kukus Dobolo' Coklat", harga: 25000 },
-      { nama: "Roti Maros Original", harga: 20000 },
+      { nama: "Roti Maros Kukus Kaya Pandan", harga: 15000, foto: "assets/kukus-pandan.webp", label: "Best seller" },
+      { nama: "Roti Maros Kukus Dobolo' Coklat", harga: 25000, foto: "assets/kukus-coklat.webp", label: "Best seller" },
     ],
   },
   {
-    kelompok: "Roti Spesial",
+    tombol: "Original",
+    kelompok: "Roti Maros Original",
     isi: [
-      { nama: "Roti Spesial Keju", harga: 30000 },
-      { nama: "Roti Spesial 4 Rasa", harga: 30000 },
-      { nama: "Roti Spesial Coklat", harga: 30000 },
-      { nama: "Roti Spesial Coklat Pisang", harga: 30000 },
-      { nama: "Roti Spesial Abon", harga: 35000 },
-      { nama: "Roti Abon Gulung", harga: 60000 },
-      { nama: "Donat Manis", harga: 30000 },
+      { nama: "Roti Maros Original", harga: 20000, foto: "assets/menu/original.webp" },
     ],
   },
   {
+    tombol: "Gembong",
     kelompok: "Roti Gembong",
     isi: [
-      { nama: "Roti Gembong Coklat", harga: 15000 },
-      { nama: "Roti Gembong Vanilla", harga: 15000 },
-      { nama: "Roti Gembong Tiramisu", harga: 15000 },
-      { nama: "Roti Gembong Green Tea", harga: 15000 },
+      { nama: "Roti Gembong Coklat", harga: 15000, foto: "assets/menu/gembong-coklat.webp" },
+      { nama: "Roti Gembong Vanilla", harga: 15000, foto: "assets/menu/gembong-vanilla.webp" },
+      { nama: "Roti Gembong Tiramisu", harga: 15000, foto: "assets/menu/gembong-tiramisu.webp" },
+      { nama: "Roti Gembong Green Tea", harga: 15000, foto: "assets/menu/gembong-greentea.webp" },
     ],
   },
   {
-    kelompok: "Bolu dan Brownies",
+    tombol: "Spesial",
+    kelompok: "Roti Spesial",
     isi: [
-      { nama: "Brownies Bakar", harga: 45000 },
-      { nama: "Brownies Kukus Keju", harga: 45000 },
-      { nama: "Bolu Gulung Pandan", harga: 45000 },
-      { nama: "Bolu Gulung Coklat", harga: 45000 },
-      { nama: "Bolu Gulung Vanilla", harga: 45000 },
-      { nama: "Bolu Mabel", harga: 45000 },
-      { nama: "Bolu Sprite", harga: 45000 },
-      { nama: "Bolu Rampah", harga: 60000 },
+      { nama: "Roti Spesial Keju", harga: 30000, foto: "assets/menu/spesial-keju.webp" },
+      { nama: "Roti Spesial 4 Rasa", harga: 30000, foto: "assets/menu/spesial-4rasa.webp" },
+      { nama: "Roti Spesial Coklat", harga: 30000, foto: "assets/menu/spesial-coklat.webp" },
+      { nama: "Roti Spesial Coklat Pisang", harga: 30000, foto: "assets/menu/spesial-coklat-pisang.webp" },
+      { nama: "Roti Spesial Abon", harga: 35000, foto: "assets/menu/spesial-abon.webp" },
+    ],
+  },
+  {
+    tombol: "Abon dan donat",
+    kelompok: "Abon Gulung dan Donat",
+    isi: [
+      { nama: "Roti Abon Gulung", harga: 60000, foto: "assets/menu/abon-gulung.webp" },
+      { nama: "Donat Manis", harga: 30000, foto: "assets/menu/donat.webp" },
+    ],
+  },
+  {
+    tombol: "Brownies",
+    kelompok: "Brownies",
+    isi: [
+      { nama: "Brownies Bakar", harga: 45000, foto: "assets/menu/brownies-bakar.webp" },
+      { nama: "Brownies Kukus Keju", harga: 45000, foto: "assets/menu/brownies-kukus-keju.webp" },
+    ],
+  },
+  {
+    tombol: "Bolu",
+    kelompok: "Bolu",
+    isi: [
+      { nama: "Bolu Gulung Pandan", harga: 45000, foto: "assets/menu/bolu-pandan.webp" },
+      { nama: "Bolu Gulung Coklat", harga: 45000, foto: "assets/menu/bolu-coklat.webp" },
+      { nama: "Bolu Gulung Vanilla", harga: 45000, foto: "assets/menu/bolu-vanilla.webp" },
+      { nama: "Bolu Mabel", harga: 45000, foto: "assets/menu/bolu-mabel.webp" },
+      { nama: "Bolu Sprite", harga: 45000, foto: "assets/menu/bolu-sprite.webp" },
+      { nama: "Bolu Rampah", harga: 60000, foto: "assets/menu/bolu-rampah.webp" },
     ],
   },
 ];

@@ -9,6 +9,8 @@ Web statis: menu, harga, cabang, dan pesanan yang dikirim lewat WhatsApp. Tidak 
 3. Ubah isinya. Harga ditulis angka saja, misalnya `15000`.
 4. Klik **Commit changes**.
 
+Foto produk ada di `assets/menu/`. Untuk mengganti foto, upload gambar baru ke folder itu, lalu tulis nama filenya di `foto` pada `data.js`.
+
 Kalau harga berubah, perbarui juga `hargaPer` di bagian atas file itu.
 
 ## Isi folder

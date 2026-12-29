@@ -17,14 +17,20 @@ try {
 
 /* ---------- Menu ---------- */
 const penghitung = {};
-const kolom = [buat("div", "kolom"), buat("div", "kolom")];
-$("#menu-daftar").append(...kolom);
-MENU.forEach((k, i) => {
+const kategori = [];
+MENU.forEach((k) => {
   const grup = buat("section", "kelompok");
-  grup.dataset.warna = i % 4;
-  grup.append(buat("h3", "", k.kelompok));
+  grup.style.setProperty("--lebar", Math.min(4, k.isi.length));
+  const kisi = buat("div", "kisi");
+  grup.append(buat("h3", "", k.kelompok), kisi);
   for (const m of k.isi) {
-    const baris = buat("div", "baris");
+    const produk = buat("article", "produk");
+    const foto = buat("div", "foto");
+    const gambarProduk = buat("img");
+    gambarProduk.src = m.foto || "assets/logomark.svg";
+    gambarProduk.alt = "";
+    gambarProduk.loading = "lazy";
+    if (!m.foto || !m.foto.includes("/menu/")) gambarProduk.className = "utuh";
     const jumlah = buat("div", "jumlah");
     const kurang = buat("button", "kurang", "−");
     const tambah = buat("button", "tambah", "+");
@@ -36,13 +42,40 @@ MENU.forEach((k, i) => {
       ubah(m.nama, -1);
       if (!pesanan[m.nama]) tambah.focus();
     };
-    tambah.onclick = () => { ubah(m.nama, 1); lompatkan(tambah); };
+    tambah.onclick = () => { ubah(m.nama, 1); lompatkan(tambah, gambarProduk.src); };
     jumlah.append(kurang, n, tambah);
-    baris.append(buat("span", "nama", m.nama), buat("span", "harga", rupiah(m.harga)), jumlah);
-    grup.append(baris);
+    foto.append(gambarProduk);
+    if (m.label) foto.append(buat("span", "label", m.label));
+    foto.append(jumlah);
+    produk.append(foto, buat("h4", "", m.nama), buat("p", "harga", rupiah(m.harga)));
+    kisi.append(produk);
     penghitung[m.nama] = { jumlah, n };
   }
-  kolom[i < MENU.length / 2 ? 0 : 1].append(grup);
+  $("#menu-daftar").append(grup);
+  kategori.push({ tombol: k.tombol || k.kelompok, grup });
+});
+
+function pilihKategori(i) {
+  [...$("#kategori").children].forEach((b, x) => b.setAttribute("aria-pressed", x === i + 1));
+  kategori.forEach((k, x) => (k.grup.hidden = i >= 0 && x !== i));
+  $("#menu-daftar").classList.toggle("satu", i >= 0);
+  const diam = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if ($("#menu-daftar").getBoundingClientRect().top < 0) $("#menu").scrollIntoView({ behavior: "instant" });
+  if (diam) return;
+  document.querySelectorAll(".kelompok:not([hidden]) .produk").forEach((p, x) => {
+    if (x < 12) p.animate([{ transform: `translateY(70px) rotate(${x % 2 ? 5 : -5}deg)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 480, delay: x * 45, easing: "cubic-bezier(.2,1.1,.35,1)", fill: "backwards" });
+  });
+}
+["Semua", ...kategori.map((k) => k.tombol)].forEach((nama, i) => {
+  const b = buat("button", "", nama);
+  b.type = "button";
+  b.setAttribute("aria-pressed", i === 0);
+  b.onclick = () => {
+    pilihKategori(i - 1);
+    const wadah = $("#kategori");
+    wadah.scrollTo({ left: b.offsetLeft - wadah.clientWidth / 2 + b.offsetWidth / 2, behavior: "smooth" });
+  };
+  $("#kategori").append(b);
 });
 $("#harga-per").textContent = `Harga per ${TOKO.hargaPer}.`;
 
@@ -86,7 +119,7 @@ function pilihRasa(r) {
   document.querySelectorAll(".pilih-roti img").forEach((g) => g.setAttribute("aria-hidden", g.dataset.rasa !== r));
 }
 document.querySelectorAll(".rasa button").forEach((b) => (b.onclick = () => pilihRasa(b.dataset.rasa)));
-$("#pilih-tambah").onclick = (e) => { ubah(RASA[rasa].menu, 1); lompatkan(e.currentTarget); };
+$("#pilih-tambah").onclick = (e) => { ubah(RASA[rasa].menu, 1); lompatkan(e.currentTarget, `assets/kukus-${rasa}.webp`); };
 
 /* ---------- Cabang ---------- */
 const jamWita = (new Date().getUTCHours() + 8) % 24;
@@ -151,14 +184,14 @@ tampilkan();
 /* ---------- Gerak ---------- */
 const tenang = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// Kepala Karaengta melompat dari tombol ke bilah pesanan
-function lompatkan(dari) {
+// Foto produk melompat dari tombol ke bilah pesanan
+function lompatkan(dari, gambarnya = "assets/logomark.svg") {
   if (tenang || !dari.animate) return;
   const a = dari.getBoundingClientRect();
   const x = a.left + a.width / 2 - 30, y = a.top + a.height / 2 - 37;
   const dx = 40 - x, dy = innerHeight - 80 - y;
   const roti = buat("img", "lompat-roti");
-  roti.src = "assets/logomark.svg";
+  roti.src = gambarnya;
   roti.alt = "";
   roti.style.left = x + "px";
   roti.style.top = y + "px";
@@ -180,7 +213,7 @@ const pengamat = new IntersectionObserver((daftar) => {
     pengamat.unobserve(d.target);
   }
 }, { threshold: 0.12 });
-document.querySelectorAll(".kelompok, .cap, .intip, .patonro").forEach((el) => pengamat.observe(el));
+document.querySelectorAll(".produk, .cap, .intip, .patonro").forEach((el) => pengamat.observe(el));
 
 // Video depan
 const videoHero = $("#video-hero");
