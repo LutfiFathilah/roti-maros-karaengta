@@ -179,6 +179,22 @@ html:not(.gerak) .pilih[data-rasa="durian"] .pilih-roti img[data-rasa="durian"] 
 .stiker img:nth-child(2) { rotate: 4deg; }
 .stiker img:nth-child(3) { rotate: -4deg; }
 
+/* Award */
+.award { background: var(--merah); color: #fff; }
+.award-layar { position: relative; overflow: hidden; padding: clamp(3.5rem, 7vw, 6rem) var(--tepi); }
+.award-kepala { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 1rem 3rem; align-items: end; max-width: 1500px; margin: 0 auto 2rem; }
+.award h2 { color: var(--emas); font-size: clamp(2.3rem, 4.9vw, 5.2rem); }
+.award-kepala p { font-size: 1.15rem; }
+.award-foto { list-style: none; margin: 0 auto; padding: 0; max-width: 1500px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1rem, 2.4vw, 2.6rem); }
+.award-foto li { position: relative; height: 62vh; background: var(--emas); padding: .7rem .7rem 0; display: flex; flex-direction: column; }
+.award-foto img { flex: 1; min-height: 0; width: 100%; object-fit: cover; object-position: 50% 78%; }
+.award-foto li:nth-child(2) img { object-position: 50% 100%; }
+.award-foto li:nth-child(3) img { object-position: 50% 70%; }
+.award-foto strong { font: 700 clamp(2.2rem, 4vw, 4rem)/1.15 var(--judul); color: var(--coklat); text-align: center; }
+.hujan { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+.award-kepala, .award-foto { position: relative; z-index: 1; }
+.hujan img { position: absolute; top: -90px; width: clamp(26px, 3vw, 46px); }
+
 /* Cabang */
 .cabang { background: var(--emas); padding: clamp(4rem, 8vw, 7rem) var(--tepi); }
 .cabang-isi { max-width: 1280px; margin: auto; }
@@ -253,8 +269,12 @@ dialog input, dialog select, dialog textarea { width: 100%; padding: .65rem .8re
 .gerak .menu, .gerak .cerita { padding-bottom: calc(clamp(4rem, 8vw, 7rem) + 17vw); }
 .gerak .cerita { padding-bottom: 17vw; }
 .gerak .cabang { padding-bottom: calc(clamp(4rem, 8vw, 7rem) + 17vw); }
-.gerak .cerita, .gerak .cabang, .gerak .bawah { position: relative; margin-top: -17vw; border-radius: 50% 50% 0 0 / var(--lengkung, 0) var(--lengkung, 0) 0 0; }
-.gerak .cerita { z-index: 3; } .gerak .cabang { z-index: 4; } .gerak .bawah { z-index: 5; }
+.gerak .cerita, .gerak .award, .gerak .cabang, .gerak .bawah { position: relative; margin-top: -17vw; border-radius: 50% 50% 0 0 / var(--lengkung, 0) var(--lengkung, 0) 0 0; }
+.gerak .cerita { z-index: 3; } .gerak .award { z-index: 4; } .gerak .cabang { z-index: 5; } .gerak .bawah { z-index: 6; }
+.gerak .award { height: calc(330vh + 17vw); padding-bottom: 17vw; }
+.gerak .award-layar { position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; flex-direction: column; justify-content: center; padding-block: 2.5rem 2rem; }
+.gerak .award-kepala, .gerak .award-foto { width: 100%; }
+.gerak .award-foto li { will-change: transform; }
 .gerak .menu { position: relative; z-index: 2; }
 .gerak .cabang { overflow: hidden; }
 .gerak .foto > img:not(.utuh) { height: 116%; margin-top: -4%; }
@@ -306,6 +326,12 @@ dialog input, dialog select, dialog textarea { width: 100%; padding: .65rem .8re
   .gerak .tuang canvas { right: auto; left: 50%; margin-left: -23.6svh; height: 84%; transform: none; }
   .gerak .tuang-teks { width: calc(100% - 2 * var(--tepi)); }
   .gerak .tuang-teks li { top: auto; bottom: 4.5rem; }
+  .award-kepala { grid-template-columns: minmax(0, 1fr); margin-bottom: 1.4rem; }
+  .award-kepala p { font-size: 1.05rem; line-height: 1.45; }
+  .award-foto { grid-template-columns: minmax(0, 1fr); }
+  .gerak .award-layar { justify-content: flex-start; padding-block: 2.6rem 5.5rem; }
+  .gerak .award-foto { flex: 1; min-height: 0; width: min(100%, 24rem); }
+  .gerak .award-foto li { grid-area: 1 / 1; height: 100%; min-height: 0; }
   .gerak .pilih { height: 560vh; }
   .gerak .pilih-roti { min-height: 0; }
   .gerak .bingkai { align-content: center; }

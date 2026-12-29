@@ -25,6 +25,7 @@ Kalau harga berubah, perbarui juga `hargaPer` di bagian atas file itu.
 | `assets/hero.mp4`, `hero-lotong.mp4`, `hero-durian.mp4` | Video halaman depan yang bergantian |
 | `assets/ori.mp4` | Video roti ori di bagian cerita |
 | `assets/kukus-pandan.mp4` | Video lengkap dengan suara |
+| `assets/award/` | Foto penghargaan 2024 sampai 2026 |
 | `assets/tuang/` | 63 gambar adegan kaya dituang, bergerak mengikuti scroll |
 
 ## Font judul

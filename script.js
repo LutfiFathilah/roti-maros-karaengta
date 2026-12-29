@@ -532,7 +532,7 @@ function gerakkan() {
 
   // 4. Tulisan besar: kata demi kata mengikuti scroll
   const pecah = (el) => {
-    const kata = el.textContent.trim().split(/\s+/);
+    const kata = el.textContent.trim().split(/[ \n]+/);
     el.textContent = "";
     return kata.map((k, i) => {
       const s = buat("span", "kata", k);
@@ -558,7 +558,7 @@ function gerakkan() {
   });
 
   // 6. Bagian berikutnya naik melengkung seperti punggung roti
-  for (const el of document.querySelectorAll(".cerita, .cabang, .bawah")) {
+  for (const el of document.querySelectorAll(".cerita, .award, .cabang, .bawah")) {
     gsap.fromTo(el, { "--lengkung": "17vw" }, { "--lengkung": "0vw", ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "top 12%", scrub: halus } });
   }
 
@@ -568,6 +568,26 @@ function gerakkan() {
     .fromTo(".cerita-foto :is(img, video)", { scale: 1.45 }, { scale: 1 }, 0);
   gsap.fromTo(".cerita-foto :is(img, video)", { yPercent: -5 }, { yPercent: 5, ease: "none", scrollTrigger: { trigger: ".cerita-foto", start: "top bottom", end: "bottom top", scrub: halus } });
   gsap.fromTo(".cap", { scale: 2.3, opacity: 0, rotation: (i) => [-14, 16, -18][i] }, { scale: 1, opacity: 1, rotation: 0, stagger: 0.3, ease: "power2.in", scrollTrigger: { trigger: ".stiker", start: "top 100%", end: "top 66%", scrub: halus } });
+
+  // Award: tiga foto masuk satu per satu, lalu hujan aksara emas
+  const hujan = $(".hujan");
+  for (let i = 0; i < 26; i++) {
+    const g = buat("img");
+    g.src = `assets/aksara-${["ka", "ra", "nga"][i % 3]}.svg`;
+    g.alt = "";
+    g.style.left = `${(i * 37) % 97}%`;
+    hujan.append(g);
+  }
+  gsap.fromTo(pecah($(".award h2")), { y: 110, rotation: 9, opacity: 0 }, { y: 0, rotation: 0, opacity: 1, stagger: 0.12, ease: "power1.out", scrollTrigger: { trigger: ".award", start: "top 75%", end: "top 8%", scrub: halus } });
+  const kartu = gsap.utils.toArray(".award-foto li");
+  const akhir = [-2.5, 1.5, -1.2]; // miring sedikit, seperti foto yang ditaruh
+  const award = gsap.timeline({ scrollTrigger: { trigger: ".award", start: "top 45%", end: () => "bottom bottom+=" + innerWidth * 0.17, scrub: halus, invalidateOnRefresh: true } });
+  kartu.forEach((k, i) => {
+    award
+      .fromTo(k, { y: () => innerHeight * 1.15, rotation: i % 2 ? 24 : -24 }, { y: 0, rotation: akhir[i], duration: 1, ease: "power2.out" }, i * 1.05)
+      .fromTo(k.querySelector("strong"), { scale: 0.3, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.35, ease: "back.out(2.2)" }, i * 1.05 + 0.65);
+  });
+  award.fromTo([...hujan.children], { y: 0, rotation: (i) => i * 47 }, { y: () => innerHeight + 180, rotation: (i) => i * 47 + (i % 2 ? 320 : -320), duration: 1.1, stagger: { amount: 0.7, from: "random" }, ease: "none" }, 2.7);
 
   // 8. Cabang: baris masuk bergantian dari kiri dan kanan, maskot naik
   gsap.fromTo(".intip img", { yPercent: 105, rotation: -10 }, { yPercent: 0, rotation: 0, ease: "power1.out", scrollTrigger: { trigger: ".cabang-kepala", start: "top 72%", end: "bottom 62%", scrub: halus } });
