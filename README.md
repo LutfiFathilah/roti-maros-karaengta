@@ -22,7 +22,8 @@ Kalau harga berubah, perbarui juga `hargaPer` di bagian atas file itu.
 | `style.css` | Warna, font, tata letak |
 | `script.js` | Cara kerja pesanan |
 | `assets/` | Logo, foto, dan ilustrasi dari Brand Guideline 2026 |
-| `assets/hero.mp4` | Video pendek di halaman depan, tanpa suara |
+| `assets/hero.mp4`, `hero-lotong.mp4`, `hero-durian.mp4` | Video halaman depan yang bergantian |
+| `assets/ori.mp4` | Video roti ori di bagian cerita |
 | `assets/kukus-pandan.mp4` | Video lengkap dengan suara |
 | `assets/tuang/` | 63 gambar adegan kaya dituang, bergerak mengikuti scroll |
 

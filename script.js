@@ -218,23 +218,110 @@ function lompatkan(dari, gambarnya = "assets/logomark.svg") {
   };
 }
 
-// Video depan
-const videoHero = $("#video-hero");
-const jeda = $("#jeda");
+// Video depan: bergantian antar rasa
 const hemat = navigator.connection && navigator.connection.saveData;
+const KALIMAT = {
+  pandan: "Lembut dikukus, disiram kaya pandan, dan disobek ramai-ramai.",
+  lotong: "Hitam pekat, disiram saus keju, dan disobek ramai-ramai.",
+  durian: "Kuning lembut, berselai durian montong, dan disobek ramai-ramai.",
+};
+const PUTAR = { pandan: 2 }; // berapa kali diputar sebelum berganti, bawaan 1
+const videoDepan = [...document.querySelectorAll(".tumpuk video")];
+const jeda = $("#jeda");
+let depanKe = 0, putaran = 0;
 let dijeda = tenang || hemat;
-const mainkan = () => videoHero.play().catch(() => {});
-const labelJeda = () => (jeda.textContent = videoHero.paused ? "Putar video" : "Jeda video");
-videoHero.onplay = videoHero.onpause = labelJeda;
+let bolehGanti = true; // dimatikan saat halaman mulai digulir
+const videoKini = () => videoDepan[depanKe];
+const mainkan = () => videoKini().play().catch(() => {});
+const siapkan = (v) => {
+  if (!v.src && v.dataset.src) {
+    v.src = v.dataset.src;
+    v.preload = "auto";
+  }
+};
+const labelJeda = () => (jeda.textContent = videoKini().paused && dijeda ? "Putar video" : "Jeda video");
+function gantiDepan() {
+  const lama = videoKini();
+  depanKe = (depanKe + 1) % videoDepan.length;
+  putaran = 0;
+  const baru = videoKini();
+  siapkan(baru);
+  baru.currentTime = 0;
+  videoDepan.forEach((v) => v.classList.remove("tadi"));
+  lama.classList.replace("depan", "tadi");
+  baru.classList.add("depan");
+  $(".hero").dataset.rasa = baru.dataset.rasa;
+  document.documentElement.dataset.hero = baru.dataset.rasa;
+  const k = $("#hero-kalimat");
+  k.textContent = KALIMAT[baru.dataset.rasa];
+  if (k.animate) k.animate([{ opacity: 0 }, { opacity: 1 }], 600);
+  mainkan();
+  siapkan(videoDepan[(depanKe + 1) % videoDepan.length]);
+}
+videoDepan.forEach((v, i) => {
+  v.onended = () => {
+    if (i !== depanKe || dijeda) return;
+    putaran++;
+    const berikut = videoDepan[(i + 1) % videoDepan.length];
+    if (bolehGanti && putaran >= (PUTAR[v.dataset.rasa] || 1) && berikut.readyState >= 3) gantiDepan();
+    else {
+      v.currentTime = 0;
+      mainkan();
+    }
+  };
+});
+if (!dijeda) addEventListener("load", () => siapkan(videoDepan[1]));
 labelJeda();
 jeda.onclick = () => {
-  dijeda = !videoHero.paused;
-  dijeda ? videoHero.pause() : mainkan();
+  dijeda = !dijeda;
+  if (dijeda) videoKini().pause();
+  else {
+    siapkan(videoDepan[(depanKe + 1) % videoDepan.length]);
+    mainkan();
+  }
+  labelJeda();
+};
+let depanTerlihat = false;
+new IntersectionObserver(([d]) => {
+  depanTerlihat = d.isIntersecting;
+  if (!depanTerlihat) videoKini().pause();
+  else if (!dijeda) mainkan();
+}).observe($(".hero-video"));
+
+// Bagian cerita: foto beberapa detik, lalu video roti ori, berulang
+const videoOri = $("#video-ori");
+const jedaOri = $("#jeda-ori");
+const LAMA_FOTO = 4000;
+let oriJeda = tenang || hemat, oriTerlihat = false, oriTunggu = 0;
+const fotoLagi = () => {
+  videoOri.classList.remove("tampil");
+  clearTimeout(oriTunggu);
+  if (oriTerlihat && !oriJeda) oriTunggu = setTimeout(videoLagi, LAMA_FOTO);
+};
+const videoLagi = () => {
+  if (!videoOri.src) videoOri.src = "assets/ori.mp4";
+  videoOri.currentTime = 0;
+  videoOri.play().then(() => videoOri.classList.add("tampil")).catch(() => {});
+};
+videoOri.onended = fotoLagi;
+const labelOri = () => (jedaOri.textContent = oriJeda ? "Putar video" : "Jeda video");
+labelOri();
+jedaOri.onclick = () => {
+  oriJeda = !oriJeda;
+  labelOri();
+  clearTimeout(oriTunggu);
+  if (oriJeda) videoOri.pause();
+  else if (videoOri.classList.contains("tampil")) videoOri.play().catch(() => {});
+  else videoLagi();
 };
 new IntersectionObserver(([d]) => {
-  if (!d.isIntersecting) videoHero.pause();
-  else if (!dijeda) mainkan();
-}).observe(videoHero);
+  oriTerlihat = d.isIntersecting;
+  clearTimeout(oriTunggu);
+  if (!oriTerlihat) videoOri.pause();
+  else if (oriJeda) return;
+  else if (videoOri.classList.contains("tampil") && !videoOri.ended) videoOri.play().catch(() => {});
+  else fotoLagi();
+}, { threshold: 0.35 }).observe($(".cerita-foto"));
 
 // Video penuh dengan suara
 const layar = $("#layar-video");
@@ -366,13 +453,14 @@ function gerakkan() {
       trigger: "#panggung", start: "top top", end: "bottom bottom", scrub: halus, invalidateOnRefresh: true,
       onUpdate: (s) => {
         const tertutup = s.progress > 0.42;
-        if (tertutup && !videoHero.paused) videoHero.pause();
-        else if (!tertutup && videoHero.paused && !dijeda) mainkan();
+        bolehGanti = s.progress < 0.02;
+        if (tertutup && !videoKini().paused) videoKini().pause();
+        else if (!tertutup && depanTerlihat && videoKini().paused && !videoKini().ended && !dijeda) mainkan();
       },
     },
   });
   depan
-    .fromTo(videoHero, { x: () => letak(false).x, y: () => letak(false).y, scale: () => letak(false).scale }, { x: () => letak(true).x, y: () => letak(true).y, scale: () => letak(true).scale, duration: 2.4, ease: "power1.inOut" }, 0)
+    .fromTo(".tumpuk", { x: () => letak(false).x, y: () => letak(false).y, scale: () => letak(false).scale }, { x: () => letak(true).x, y: () => letak(true).y, scale: () => letak(true).scale, duration: 2.4, ease: "power1.inOut" }, 0)
     .fromTo(".hero-video", { clipPath: () => letak(false).potong }, { clipPath: () => letak(true).potong, duration: 2.4, ease: "power1.inOut" }, 0)
     .to(judul, { xPercent: (i) => -130 - i * 25, rotation: -5, duration: 1.9, stagger: 0.12, ease: "power1.in" }, 0)
     .to(".hero-teks > :not(h1)", { x: "-60vw", autoAlpha: 0, duration: 1.4, stagger: 0.1, ease: "power1.in" }, 0.1)
@@ -474,8 +562,8 @@ function gerakkan() {
   // 7. Cerita: foto membesar dari celah kecil
   gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: ".cerita-foto", start: "top 92%", end: "top 22%", scrub: halus } })
     .fromTo(".cerita-foto", { clipPath: "inset(24% 26% 24% 26%)" }, { clipPath: "inset(0% 0% 0% 0%)", ease: "power1.inOut" }, 0)
-    .fromTo(".cerita-foto img", { scale: 1.45 }, { scale: 1 }, 0);
-  gsap.fromTo(".cerita-foto img", { yPercent: -5 }, { yPercent: 5, ease: "none", scrollTrigger: { trigger: ".cerita-foto", start: "top bottom", end: "bottom top", scrub: halus } });
+    .fromTo(".cerita-foto :is(img, video)", { scale: 1.45 }, { scale: 1 }, 0);
+  gsap.fromTo(".cerita-foto :is(img, video)", { yPercent: -5 }, { yPercent: 5, ease: "none", scrollTrigger: { trigger: ".cerita-foto", start: "top bottom", end: "bottom top", scrub: halus } });
   gsap.fromTo(".cap", { scale: 2.3, opacity: 0, rotation: (i) => [-14, 16, -18][i] }, { scale: 1, opacity: 1, rotation: 0, stagger: 0.3, ease: "power2.in", scrollTrigger: { trigger: ".stiker", start: "top 95%", end: "top 48%", scrub: halus } });
 
   // 8. Cabang: baris masuk bergantian dari kiri dan kanan, maskot naik

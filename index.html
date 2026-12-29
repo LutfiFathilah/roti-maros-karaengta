@@ -13,7 +13,7 @@
 <link rel="preload" href="fonts/philosopher-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/hero.webp" as="image">
 <script>document.documentElement.classList.add("js")</script>
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
 <a class="lompat" href="#menu">Langsung ke menu</a>
@@ -32,14 +32,18 @@
   <section class="hero">
     <div class="hero-teks">
       <h1><span class="naik"><b>#1 Pelopor</b></span> <span class="naik"><b>Roti Maros</b></span> <span class="naik"><b>Kukus</b></span></h1>
-      <p>Lembut dikukus, disiram kaya pandan, dan disobek ramai-ramai. Resep keluarga dari Maros sejak 1975.</p>
+      <p><span id="hero-kalimat">Lembut dikukus, disiram kaya pandan, dan disobek ramai-ramai.</span> Resep keluarga dari Maros sejak 1975.</p>
       <div class="hero-aksi">
         <a class="tombol gelap" href="#menu">Pesan sekarang</a>
         <button type="button" class="tautan" id="buka-video">Tonton videonya</button>
       </div>
     </div>
     <div class="hero-video">
-      <video id="video-hero" muted loop playsinline preload="metadata" poster="assets/hero.webp" aria-label="Potongan daun pandan jatuh di sekitar Roti Maros Kukus Kaya Pandan"><source src="assets/hero.mp4" type="video/mp4"></video>
+      <div class="tumpuk">
+        <video class="depan" data-rasa="pandan" muted playsinline preload="auto" poster="assets/hero.webp" src="assets/hero.mp4" aria-label="Daun pandan jatuh di sekitar Roti Maros Kukus Kaya Pandan"></video>
+        <video data-rasa="lotong" muted playsinline preload="none" data-src="assets/hero-lotong.mp4" aria-label="Saus keju mengalir di atas Roti Maros Kukus Lotong Keju"></video>
+        <video data-rasa="durian" muted playsinline preload="none" data-src="assets/hero-durian.mp4" aria-label="Roti Maros Kukus Durian Montong di depan buah durian"></video>
+      </div>
     </div>
     <button type="button" class="jeda" id="jeda">Jeda video</button>
   </section>
@@ -96,7 +100,10 @@
   </section>
 
   <section class="cerita" id="cerita">
-    <div class="cerita-foto"><img src="assets/original.webp" alt="Roti Maros Original di atas talenan kayu, dengan selai di sela lapisannya" width="921" height="1152"></div>
+    <div class="cerita-foto"><img src="assets/original.webp" alt="Roti Maros Original di atas talenan kayu, dengan selai di sela lapisannya" width="921" height="1152">
+      <video id="video-ori" muted playsinline preload="none" aria-label="Sepotong Roti Maros Original diangkat dengan garpu, selai kayanya terlihat"></video>
+      <button type="button" class="jeda" id="jeda-ori">Jeda video</button>
+    </div>
     <div class="cerita-teks">
       <h2>Resep keluarga dari Maros, sejak 1975</h2>
       <p>Roti Maros Karaengta tumbuh dari tradisi keluarga dan resep turun-temurun. Roti sobeknya empuk, dan isinya selai kaya khas Maros.</p>
@@ -171,7 +178,7 @@
 <script src="lib/lenis.min.js"></script>
 <script src="lib/gsap.min.js"></script>
 <script src="lib/ScrollTrigger.min.js"></script>
-<script src="data.js?v=9"></script>
-<script src="script.js?v=9"></script>
+<script src="data.js?v=10"></script>
+<script src="script.js?v=10"></script>
 </body>
 </html>

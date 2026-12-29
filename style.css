@@ -50,6 +50,8 @@ button { cursor: pointer; }
 .atas nav { display: flex; gap: clamp(1rem, 3vw, 2.4rem); font-weight: 700; }
 .atas nav a { text-decoration: none; padding: .6rem 0; }
 .atas nav a:hover { text-decoration: underline; }
+[data-hero="lotong"] .atas:not(.turun) nav { background: var(--emas); }
+.atas nav { transition: background .9s; }
 .atas:not(.turun) nav { background: var(--oranye); padding: 0 1.2rem; border-radius: 4px; }
 
 /* Hero */
@@ -61,7 +63,13 @@ button { cursor: pointer; }
 .hero-teks p { max-width: 29rem; margin: 1.8rem 0; font-size: 1.3rem; }
 .hero-aksi { display: flex; flex-wrap: wrap; gap: .6rem 1.8rem; align-items: center; }
 .hero-video { position: relative; overflow: hidden; min-height: 100%; }
-.hero-video video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; }
+.hero { transition: background .9s; }
+.hero[data-rasa="lotong"] { background: var(--emas); }
+.tumpuk { position: absolute; inset: 0; }
+.tumpuk video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; visibility: hidden; }
+.tumpuk video.tadi { visibility: visible; z-index: 1; }
+.tumpuk video.depan { visibility: visible; z-index: 2; animation: tirai 1s cubic-bezier(.7,0,.2,1); }
+@keyframes tirai { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
 .jeda { position: absolute; right: 1rem; bottom: 4.2rem; z-index: 2; background: var(--coklat); color: #fff; border: 0; border-radius: 4px; padding: .5rem .9rem; min-height: 44px; font-size: 1rem; }
 
 /* Pita aksara Lontara */
@@ -158,7 +166,10 @@ html:not(.gerak) .pilih[data-rasa="durian"] .pilih-roti img[data-rasa="durian"] 
 /* Cerita */
 .cerita { overflow: hidden; background: var(--oranye); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
 .cerita-foto { overflow: hidden; min-height: min(100vh, 860px); position: relative; }
-.cerita-foto img { position: absolute; inset: -7% 0; width: 100%; height: 114%; object-fit: cover; object-position: 50% 52%; }
+.cerita-foto :is(img, video) { position: absolute; inset: -7% 0; width: 100%; height: 114%; object-fit: cover; object-position: 50% 52%; }
+.cerita-foto video { object-position: 50% 58%; clip-path: circle(0% at 60% 55%); transition: clip-path 1s cubic-bezier(.6,0,.2,1); }
+.cerita-foto video.tampil { clip-path: circle(100% at 60% 55%); }
+.cerita-foto .jeda { bottom: 1.2rem; }
 .cerita-teks { padding: clamp(3rem, 6vw, 6rem) var(--tepi); align-self: center; }
 .cerita-teks h2 { font-size: clamp(2.4rem, 4.8vw, 4.4rem); }
 .cerita-teks p { margin-top: 1.2rem; max-width: 34rem; font-size: 1.2rem; }
@@ -227,7 +238,7 @@ dialog input, dialog select, dialog textarea { width: 100%; padding: .65rem .8re
 .gerak .hero, .gerak .tuang { position: absolute; inset: 0; height: auto; min-height: 0; display: block; }
 .gerak .hero-teks { position: absolute; z-index: 2; left: 0; top: 0; bottom: 0; width: 51%; display: flex; flex-direction: column; justify-content: center; padding-block: 5rem 2rem; }
 .gerak .hero-video { position: absolute; inset: 0; min-height: 0; will-change: clip-path; }
-.gerak .hero-video video { inset: auto; left: 0; top: 0; width: max(100vw, 56.25vh); height: auto; aspect-ratio: 9 / 16; max-width: none; transform-origin: 0 0; will-change: transform; }
+.gerak .tumpuk { inset: auto; left: 0; top: 0; width: max(100vw, 56.25vh); aspect-ratio: 9 / 16; transform-origin: 0 0; will-change: transform; }
 .gerak .jeda { bottom: 1.2rem; }
 .gerak .tuang { z-index: 3; will-change: clip-path; }
 .gerak .tuang-layar { position: absolute; inset: 0; height: auto; }
