@@ -72,7 +72,7 @@ button { cursor: pointer; }
 /* Adegan tuang */
 .tuang { background: #120403; color: #fff; height: 340vh; }
 .tuang-layar { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
-.tuang canvas { position: absolute; right: 3vw; top: -9%; height: 122%; width: auto; aspect-ratio: 9 / 16; max-width: none;
+.tuang canvas { position: absolute; right: 3vw; top: -4%; height: min(118%, 90vw); width: auto; aspect-ratio: 9 / 16; max-width: none;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 24%, #000 80%, transparent); mask-image: linear-gradient(90deg, transparent, #000 24%, #000 80%, transparent); }
 .tuang-teks { list-style: none; margin: 0; padding: 0; }
 .tuang-teks li { position: absolute; left: var(--tepi); top: 50%; width: min(38rem, 48vw); opacity: 0; transform: translateY(calc(-50% + 50px)); transition: opacity .45s, transform .6s cubic-bezier(.2,.8,.3,1); }
