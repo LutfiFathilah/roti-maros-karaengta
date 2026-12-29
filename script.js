@@ -220,19 +220,23 @@ function lompatkan(dari, gambarnya = "assets/logomark.svg") {
 
 // Video depan: bergantian antar rasa
 const hemat = navigator.connection && navigator.connection.saveData;
-const KALIMAT = {
-  pandan: "Lembut dikukus, disiram kaya pandan, dan disobek ramai-ramai.",
-  lotong: "Hitam pekat, disiram saus keju, dan disobek ramai-ramai.",
-  durian: "Kuning lembut, berselai durian montong, dan disobek ramai-ramai.",
-};
-const PUTAR = { pandan: 2 }; // berapa kali diputar sebelum berganti, bawaan 1
+const LAMA_VIDEO = 1500; // lama tiap video sebelum berganti, dalam milidetik
 const videoDepan = [...document.querySelectorAll(".tumpuk video")];
 const jeda = $("#jeda");
-let depanKe = 0, putaran = 0;
+let depanKe = 0, tungguDepan = 0;
 let dijeda = tenang || hemat;
 let bolehGanti = true; // dimatikan saat halaman mulai digulir
 const videoKini = () => videoDepan[depanKe];
-const mainkan = () => videoKini().play().catch(() => {});
+const mainkan = () => videoKini().play().then(jadwalGanti).catch(() => {});
+// Ganti setelah LAMA_VIDEO. Kalau halaman sedang digulir atau video berikutnya belum siap, tunggu lagi.
+function jadwalGanti() {
+  clearTimeout(tungguDepan);
+  tungguDepan = setTimeout(() => {
+    if (dijeda || videoKini().paused) return;
+    const berikut = videoDepan[(depanKe + 1) % videoDepan.length];
+    bolehGanti && berikut.readyState >= 3 ? gantiDepan() : jadwalGanti();
+  }, LAMA_VIDEO);
+}
 const siapkan = (v) => {
   if (!v.src && v.dataset.src) {
     v.src = v.dataset.src;
@@ -243,34 +247,27 @@ const labelJeda = () => (jeda.textContent = videoKini().paused && dijeda ? "Puta
 function gantiDepan() {
   const lama = videoKini();
   depanKe = (depanKe + 1) % videoDepan.length;
-  putaran = 0;
   const baru = videoKini();
   siapkan(baru);
-  baru.currentTime = 0;
+  // lanjut dari potongan terakhir supaya tiap putaran beda
+  if (baru.duration - baru.currentTime < LAMA_VIDEO / 1000 + 0.3) baru.currentTime = 0;
   videoDepan.forEach((v) => v.classList.remove("tadi"));
   lama.classList.replace("depan", "tadi");
   baru.classList.add("depan");
   $(".hero").dataset.rasa = baru.dataset.rasa;
   document.documentElement.dataset.hero = baru.dataset.rasa;
-  const k = $("#hero-kalimat");
-  k.textContent = KALIMAT[baru.dataset.rasa];
-  if (k.animate) k.animate([{ opacity: 0 }, { opacity: 1 }], 600);
   mainkan();
   siapkan(videoDepan[(depanKe + 1) % videoDepan.length]);
+  setTimeout(() => lama !== videoKini() && lama.pause(), 500);
 }
 videoDepan.forEach((v, i) => {
   v.onended = () => {
     if (i !== depanKe || dijeda) return;
-    putaran++;
-    const berikut = videoDepan[(i + 1) % videoDepan.length];
-    if (bolehGanti && putaran >= (PUTAR[v.dataset.rasa] || 1) && berikut.readyState >= 3) gantiDepan();
-    else {
-      v.currentTime = 0;
-      mainkan();
-    }
+    v.currentTime = 0;
+    v.play().catch(() => {});
   };
 });
-if (!dijeda) addEventListener("load", () => siapkan(videoDepan[1]));
+if (!dijeda) addEventListener("load", () => videoDepan.forEach(siapkan));
 labelJeda();
 jeda.onclick = () => {
   dijeda = !dijeda;
