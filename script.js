@@ -288,7 +288,7 @@ new IntersectionObserver(([d]) => {
 // Bagian cerita: foto beberapa detik, lalu video roti ori, berulang
 const videoOri = $("#video-ori");
 const jedaOri = $("#jeda-ori");
-const LAMA_FOTO = 4000;
+const LAMA_FOTO = 1500; // lama foto tampil sebelum video, dalam milidetik
 let oriJeda = tenang || hemat, oriTerlihat = false, oriTunggu = 0;
 const fotoLagi = () => {
   videoOri.classList.remove("tampil");
@@ -296,11 +296,17 @@ const fotoLagi = () => {
   if (oriTerlihat && !oriJeda) oriTunggu = setTimeout(videoLagi, LAMA_FOTO);
 };
 const videoLagi = () => {
-  if (!videoOri.src) videoOri.src = "assets/ori.mp4";
   videoOri.currentTime = 0;
   videoOri.play().then(() => videoOri.classList.add("tampil")).catch(() => {});
 };
 videoOri.onended = fotoLagi;
+// muat video sebelum bagiannya terlihat, supaya tidak telat
+new IntersectionObserver(([d], o) => {
+  if (!d.isIntersecting) return;
+  o.disconnect();
+  videoOri.preload = "auto";
+  videoOri.src = "assets/ori.mp4";
+}, { rootMargin: "150% 0px" }).observe($(".cerita-foto"));
 const labelOri = () => (jedaOri.textContent = oriJeda ? "Putar video" : "Jeda video");
 labelOri();
 jedaOri.onclick = () => {
@@ -561,7 +567,7 @@ function gerakkan() {
     .fromTo(".cerita-foto", { clipPath: "inset(24% 26% 24% 26%)" }, { clipPath: "inset(0% 0% 0% 0%)", ease: "power1.inOut" }, 0)
     .fromTo(".cerita-foto :is(img, video)", { scale: 1.45 }, { scale: 1 }, 0);
   gsap.fromTo(".cerita-foto :is(img, video)", { yPercent: -5 }, { yPercent: 5, ease: "none", scrollTrigger: { trigger: ".cerita-foto", start: "top bottom", end: "bottom top", scrub: halus } });
-  gsap.fromTo(".cap", { scale: 2.3, opacity: 0, rotation: (i) => [-14, 16, -18][i] }, { scale: 1, opacity: 1, rotation: 0, stagger: 0.3, ease: "power2.in", scrollTrigger: { trigger: ".stiker", start: "top 95%", end: "top 48%", scrub: halus } });
+  gsap.fromTo(".cap", { scale: 2.3, opacity: 0, rotation: (i) => [-14, 16, -18][i] }, { scale: 1, opacity: 1, rotation: 0, stagger: 0.3, ease: "power2.in", scrollTrigger: { trigger: ".stiker", start: "top 100%", end: "top 66%", scrub: halus } });
 
   // 8. Cabang: baris masuk bergantian dari kiri dan kanan, maskot naik
   gsap.fromTo(".intip img", { yPercent: 105, rotation: -10 }, { yPercent: 0, rotation: 0, ease: "power1.out", scrollTrigger: { trigger: ".cabang-kepala", start: "top 72%", end: "bottom 62%", scrub: halus } });
