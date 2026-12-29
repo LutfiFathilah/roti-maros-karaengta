@@ -434,10 +434,10 @@ function gerakkan() {
   }
 
   // 7. Cerita: foto membesar dari celah kecil
-  gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: ".cerita-foto", start: "top 92%", end: "top 8%", scrub: halus } })
+  gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: ".cerita-foto", start: "top 92%", end: "top 22%", scrub: halus } })
     .fromTo(".cerita-foto", { clipPath: "inset(24% 26% 24% 26%)" }, { clipPath: "inset(0% 0% 0% 0%)", ease: "power1.inOut" }, 0)
     .fromTo(".cerita-foto img", { scale: 1.45 }, { scale: 1 }, 0);
-  gsap.fromTo(".cerita-foto img", { yPercent: -8 }, { yPercent: 8, ease: "none", scrollTrigger: { trigger: ".cerita-foto", start: "top bottom", end: "bottom top", scrub: halus } });
+  gsap.fromTo(".cerita-foto img", { yPercent: -5 }, { yPercent: 5, ease: "none", scrollTrigger: { trigger: ".cerita-foto", start: "top bottom", end: "bottom top", scrub: halus } });
   gsap.fromTo(".cap", { scale: 2.3, opacity: 0, rotation: (i) => [-14, 16, -18][i] }, { scale: 1, opacity: 1, rotation: 0, stagger: 0.3, ease: "power2.in", scrollTrigger: { trigger: ".stiker", start: "top 95%", end: "top 48%", scrub: halus } });
 
   // 8. Cabang: baris masuk bergantian dari kiri dan kanan, maskot naik

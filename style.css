@@ -140,7 +140,7 @@ html:not(.gerak) .pilih[data-rasa="coklat"] img[data-rasa="pandan"] { opacity: 0
 /* Cerita */
 .cerita { overflow: hidden; background: var(--oranye); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
 .cerita-foto { overflow: hidden; min-height: min(100vh, 860px); position: relative; }
-.cerita-foto img { position: absolute; inset: -14% 0; width: 100%; height: 128%; object-fit: cover; }
+.cerita-foto img { position: absolute; inset: -7% 0; width: 100%; height: 114%; object-fit: cover; object-position: 50% 52%; }
 .cerita-teks { padding: clamp(3rem, 6vw, 6rem) var(--tepi); align-self: center; }
 .cerita-teks h2 { font-size: clamp(2.4rem, 4.8vw, 4.4rem); }
 .cerita-teks p { margin-top: 1.2rem; max-width: 34rem; font-size: 1.2rem; }
