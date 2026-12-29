@@ -11,6 +11,8 @@
 <meta property="og:type" content="website">
 <link rel="icon" href="assets/logomark.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/philosopher-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/hero.webp" as="image">
+<script>document.documentElement.classList.add("js")</script>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -26,23 +28,51 @@
 </header>
 
 <main id="beranda">
-  <section class="hero" data-rasa="pandan">
+  <section class="hero">
+    <div class="hero-teks">
+      <h1><span class="naik"><b>#1 Pelopor</b></span> <span class="naik"><b>Roti Maros</b></span> <span class="naik"><b>Kukus</b></span></h1>
+      <p>Lembut dikukus, disiram kaya pandan, dan disobek ramai-ramai. Resep keluarga dari Maros sejak 1975.</p>
+      <div class="hero-aksi">
+        <a class="tombol gelap" href="#menu">Pesan sekarang</a>
+        <button type="button" class="tautan" id="buka-video">Tonton videonya</button>
+      </div>
+    </div>
+    <div class="hero-video">
+      <video id="video-hero" muted loop playsinline preload="metadata" poster="assets/hero.webp" aria-label="Potongan daun pandan jatuh di sekitar Roti Maros Kukus Kaya Pandan"><source src="assets/hero.mp4" type="video/mp4"></video>
+      <button type="button" class="jeda" id="jeda">Jeda video</button>
+    </div>
+  </section>
+
+  <div class="pita" aria-hidden="true"><div class="pita-isi" id="pita"></div></div>
+
+  <section class="tuang" id="tuang" aria-label="Cara Roti Maros Kukus dibuat">
+    <div class="tuang-layar">
+      <canvas id="kanvas" width="720" height="1280" role="img" aria-label="Kaya pandan dituang di atas roti kukus"></canvas>
+      <ol class="tuang-teks">
+        <li><h2>Dikukus sampai empuk</h2><p>Bukan dipanggang. Uap membuat rotinya putih, lembap, dan ringan.</p></li>
+        <li><h2>Disiram kaya pandan</h2><p>Kental dan wangi, mengalir sampai ke sela-sela roti.</p></li>
+        <li><h2>Siap disobek ramai-ramai</h2><p>Satu box untuk dibagi di mobil, di kantor, atau di rumah.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="pilih" data-rasa="pandan">
     <div class="bingkai">
-      <img class="aksara a1" src="assets/aksara-ra.svg" alt="">
-      <img class="aksara a2" src="assets/aksara-nga.svg" alt="">
-      <img class="aksara a3" src="assets/aksara-ka.svg" alt="">
-      <div class="hero-teks">
-        <h1>#1 Pelopor <span>Roti Maros Kukus</span></h1>
-        <p class="hero-isi" id="hero-isi" aria-live="polite"></p>
+      <img class="aksara a1" data-geser="-.12" src="assets/aksara-ra.svg" alt="">
+      <img class="aksara a2" data-geser=".16" src="assets/aksara-nga.svg" alt="">
+      <img class="aksara a3" data-geser="-.2" src="assets/aksara-ka.svg" alt="">
+      <div class="pilih-teks">
+        <h2>Mau yang mana dulu?</h2>
         <div class="rasa" role="group" aria-label="Pilih rasa">
           <button type="button" data-rasa="pandan" aria-pressed="true">Kaya Pandan</button>
           <button type="button" data-rasa="coklat" aria-pressed="false">Dobolo' Coklat</button>
         </div>
-        <button type="button" class="tombol" id="hero-tambah"></button>
+        <p id="pilih-isi" aria-live="polite"></p>
+        <button type="button" class="tombol" id="pilih-tambah"></button>
       </div>
-      <div class="hero-roti">
-        <img data-rasa="pandan" src="assets/kukus-pandan.webp" alt="Roti Maros Kukus Kaya Pandan di atas nampan" fetchpriority="high">
-        <img data-rasa="coklat" src="assets/kukus-coklat.webp" alt="Roti Maros Kukus Dobolo' Coklat di atas nampan">
+      <div class="pilih-roti">
+        <img data-rasa="pandan" src="assets/kukus-pandan.webp" alt="Roti Maros Kukus Kaya Pandan di atas nampan" width="756" height="510">
+        <img data-rasa="coklat" src="assets/kukus-coklat.webp" alt="Roti Maros Kukus Dobolo' Coklat di atas nampan" width="815" height="516">
       </div>
     </div>
   </section>
@@ -58,21 +88,27 @@
   </section>
 
   <section class="cerita" id="cerita">
-    <div class="cerita-foto"><img src="assets/original.webp" alt="Roti Maros Original, roti sobek dengan isian selai" loading="lazy" width="921" height="1152"></div>
+    <div class="cerita-foto"><img data-geser="-.08" src="assets/sobek.webp" alt="Satu potong Roti Maros Kukus diangkat dari deretannya" loading="lazy" width="720" height="1280"></div>
     <div class="cerita-teks">
       <h2>Resep keluarga dari Maros, sejak 1975</h2>
       <p>Roti Maros Karaengta tumbuh dari tradisi keluarga dan resep turun-temurun. Roti sobeknya empuk, dan isinya selai kaya khas Maros.</p>
-      <p>Dari resep yang sama, kami jadi yang pertama mengukusnya. Roti Maros Kukus lebih lembut, tapi rasanya tetap rasa Maros yang sudah dikenal lintas generasi.</p>
-      <img class="papan" src="assets/rotinya-orang.svg" alt="Rotinya orang Sulawesi" loading="lazy">
+      <p>Dari resep yang sama, kami jadi yang pertama mengukusnya. Lebih lembut, tapi rasanya tetap rasa Maros yang sudah dikenal lintas generasi.</p>
+      <div class="stiker">
+        <img class="cap" src="assets/rotinya-orang.svg" alt="Rotinya orang Sulawesi" loading="lazy">
+        <img class="cap" src="assets/tangan-roti.svg" alt="Emblem Roti Maros Karaengta 1975" loading="lazy">
+        <img class="cap" src="assets/oleh-oleh.svg" alt="Oleh-oleh khas Sulawesi" loading="lazy">
+      </div>
     </div>
   </section>
 
   <section class="cabang" id="cabang">
-    <div class="cabang-kepala">
-      <h2>Empat cabang, dari Maros sampai Makassar</h2>
-      <img src="assets/maskot.svg" alt="Maskot Karaengta memakai topi Patonro" loading="lazy">
+    <div class="cabang-isi">
+      <div class="cabang-kepala">
+        <h2>Empat cabang, dari Maros sampai Makassar</h2>
+        <div class="intip"><img src="assets/maskot.svg" alt="Maskot Karaengta memakai topi Patonro" loading="lazy"></div>
+      </div>
+      <ul id="cabang-daftar"></ul>
     </div>
-    <ul id="cabang-daftar"></ul>
   </section>
 </main>
 
@@ -117,6 +153,11 @@
     <button class="tombol" type="submit">Kirim lewat WhatsApp</button>
     <p class="kecil">WhatsApp akan terbuka dengan pesan yang sudah terisi. Pembayaran dan ketersediaan dikonfirmasi admin di sana.</p>
   </form>
+</dialog>
+
+<dialog id="layar-video" aria-label="Video Roti Maros Kukus Kaya Pandan">
+  <video id="video-penuh" controls playsinline preload="none" poster="assets/sobek.webp"></video>
+  <button type="button" class="tombol" id="tutup-video">Tutup video</button>
 </dialog>
 
 <script src="data.js"></script>

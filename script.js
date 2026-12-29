@@ -17,8 +17,11 @@ try {
 
 /* ---------- Menu ---------- */
 const penghitung = {};
-for (const k of MENU) {
+const kolom = [buat("div", "kolom"), buat("div", "kolom")];
+$("#menu-daftar").append(...kolom);
+MENU.forEach((k, i) => {
   const grup = buat("section", "kelompok");
+  grup.dataset.warna = i % 4;
   grup.append(buat("h3", "", k.kelompok));
   for (const m of k.isi) {
     const baris = buat("div", "baris");
@@ -33,14 +36,14 @@ for (const k of MENU) {
       ubah(m.nama, -1);
       if (!pesanan[m.nama]) tambah.focus();
     };
-    tambah.onclick = () => ubah(m.nama, 1);
+    tambah.onclick = () => { ubah(m.nama, 1); lompatkan(tambah); };
     jumlah.append(kurang, n, tambah);
     baris.append(buat("span", "nama", m.nama), buat("span", "harga", rupiah(m.harga)), jumlah);
     grup.append(baris);
     penghitung[m.nama] = { jumlah, n };
   }
-  $("#menu-daftar").append(grup);
-}
+  kolom[i < MENU.length / 2 ? 0 : 1].append(grup);
+});
 $("#harga-per").textContent = `Harga per ${TOKO.hargaPer}.`;
 
 function ubah(nama, selisih) {
@@ -66,7 +69,7 @@ function tampilkan() {
   $("#bilah-isi").textContent = box ? `${box} box, ${rupiah(hitungTotal(isi))}` : "";
 }
 
-/* ---------- Hero ---------- */
+/* ---------- Pilih rasa ---------- */
 const RASA = {
   pandan: { menu: "Roti Maros Kukus Kaya Pandan", isi: "Roti kukus putih yang empuk, dengan kaya pandan di setiap sobekan." },
   coklat: { menu: "Roti Maros Kukus Dobolo' Coklat", isi: "Roti kukus cokelat yang lembut, dengan selai cokelat lumer di tengahnya." },
@@ -75,15 +78,15 @@ let rasa = "pandan";
 function pilihRasa(r) {
   rasa = r;
   const m = SEMUA.find((x) => x.nama === RASA[r].menu);
-  $(".hero").dataset.rasa = r;
-  $("#hero-isi").textContent = RASA[r].isi;
-  $("#hero-tambah").hidden = !m;
-  if (m) $("#hero-tambah").textContent = `Tambah ke pesanan, ${rupiah(m.harga)}`;
+  $(".pilih").dataset.rasa = r;
+  $("#pilih-isi").textContent = RASA[r].isi;
+  $("#pilih-tambah").hidden = !m;
+  if (m) $("#pilih-tambah").textContent = `Tambah ke pesanan, ${rupiah(m.harga)}`;
   document.querySelectorAll(".rasa button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.rasa === r));
-  document.querySelectorAll(".hero-roti img").forEach((g) => g.setAttribute("aria-hidden", g.dataset.rasa !== r));
+  document.querySelectorAll(".pilih-roti img").forEach((g) => g.setAttribute("aria-hidden", g.dataset.rasa !== r));
 }
 document.querySelectorAll(".rasa button").forEach((b) => (b.onclick = () => pilihRasa(b.dataset.rasa)));
-$("#hero-tambah").onclick = () => ubah(RASA[rasa].menu, 1);
+$("#pilih-tambah").onclick = (e) => { ubah(RASA[rasa].menu, 1); lompatkan(e.currentTarget); };
 
 /* ---------- Cabang ---------- */
 const jamWita = (new Date().getUTCHours() + 8) % 24;
@@ -144,3 +147,137 @@ $("#form-pesanan").onsubmit = (e) => {
 
 pilihRasa("pandan");
 tampilkan();
+
+/* ---------- Gerak ---------- */
+const tenang = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// Kepala Karaengta melompat dari tombol ke bilah pesanan
+function lompatkan(dari) {
+  if (tenang || !dari.animate) return;
+  const a = dari.getBoundingClientRect();
+  const x = a.left + a.width / 2 - 30, y = a.top + a.height / 2 - 37;
+  const dx = 40 - x, dy = innerHeight - 80 - y;
+  const roti = buat("img", "lompat-roti");
+  roti.src = "assets/logomark.svg";
+  roti.alt = "";
+  roti.style.left = x + "px";
+  roti.style.top = y + "px";
+  document.body.append(roti);
+  roti.animate([
+    { transform: "scale(.4)", easing: "ease-out" },
+    { transform: `translate(${dx * 0.35}px, ${Math.min(dy * 0.2, 0) - 110}px) rotate(-160deg)`, easing: "ease-in", offset: 0.45 },
+    { transform: `translate(${dx}px, ${dy}px) rotate(-360deg) scale(.5)` },
+  ], { duration: 750 }).onfinish = () => {
+    roti.remove();
+    $("#bilah-isi").animate([{ transform: "scale(1)" }, { transform: "scale(1.18)" }, { transform: "scale(1)" }], 260);
+  };
+}
+
+// Muncul sekali saat terlihat
+const pengamat = new IntersectionObserver((daftar) => {
+  for (const d of daftar) if (d.isIntersecting) {
+    d.target.classList.add("tampil");
+    pengamat.unobserve(d.target);
+  }
+}, { threshold: 0.12 });
+document.querySelectorAll(".kelompok, .cap, .intip, .patonro").forEach((el) => pengamat.observe(el));
+
+// Video depan
+const videoHero = $("#video-hero");
+const jeda = $("#jeda");
+const hemat = navigator.connection && navigator.connection.saveData;
+let dijeda = tenang || hemat;
+const mainkan = () => videoHero.play().catch(() => {});
+const labelJeda = () => (jeda.textContent = videoHero.paused ? "Putar video" : "Jeda video");
+videoHero.onplay = videoHero.onpause = labelJeda;
+labelJeda();
+jeda.onclick = () => {
+  dijeda = !videoHero.paused;
+  dijeda ? videoHero.pause() : mainkan();
+};
+new IntersectionObserver(([d]) => {
+  if (!d.isIntersecting) videoHero.pause();
+  else if (!dijeda) mainkan();
+}).observe(videoHero);
+
+// Video penuh dengan suara
+const layar = $("#layar-video");
+const videoPenuh = $("#video-penuh");
+$("#buka-video").onclick = () => {
+  if (!videoPenuh.src) videoPenuh.src = "assets/kukus-pandan.mp4";
+  layar.showModal();
+  videoPenuh.play().catch(() => {});
+};
+$("#tutup-video").onclick = () => layar.close();
+layar.onclick = (e) => { if (e.target === layar) layar.close(); };
+layar.onclose = () => videoPenuh.pause();
+
+// Pita aksara
+const pita = $("#pita");
+for (let i = 0; i < 36; i++) {
+  const g = buat("img");
+  g.src = `assets/aksara-${["ka", "ra", "nga"][i % 3]}.svg`;
+  g.alt = "";
+  pita.append(g);
+}
+
+// Adegan tuang: 63 bingkai mengikuti scroll
+const JUMLAH = 63;
+const bingkai = [];
+const tuang = $("#tuang");
+const kanvas = $("#kanvas");
+const kuas = kanvas.getContext("2d");
+const langkah = [...document.querySelectorAll(".tuang-teks li")];
+let terakhir = -1;
+const siap = (i) => bingkai[i] && bingkai[i].complete && bingkai[i].naturalWidth;
+function gambar(i) {
+  let k = i;
+  while (k >= 0 && !siap(k)) k--;
+  if (k < 0 || k === terakhir) return;
+  terakhir = k;
+  kuas.drawImage(bingkai[k], 0, 0, kanvas.width, kanvas.height);
+}
+new IntersectionObserver(([d], o) => {
+  if (!d.isIntersecting) return;
+  o.disconnect();
+  for (let i = tenang ? JUMLAH - 1 : 0; i < JUMLAH; i++) {
+    const g = new Image();
+    g.onload = jadwalkan;
+    g.src = `assets/tuang/${String(i).padStart(2, "0")}.webp`;
+    bingkai[i] = g;
+  }
+}, { rootMargin: "120% 0px" }).observe(tuang);
+
+const geser = [...document.querySelectorAll("[data-geser]")];
+let menunggu = false, scrollLama = 0;
+function jadwalkan() {
+  if (menunggu) return;
+  menunggu = true;
+  requestAnimationFrame(() => {
+    menunggu = false;
+    const y = scrollY;
+    const kepala = $(".atas");
+    kepala.classList.toggle("turun", y > innerHeight * 0.6);
+    kepala.classList.toggle("sembunyi", y > innerHeight * 0.6 && y > scrollLama);
+    scrollLama = y;
+    if (tenang) return gambar(JUMLAH - 1);
+    pita.style.transform = `translateX(${-(y * 0.45) % 1200}px)`;
+    const r = tuang.getBoundingClientRect();
+    if (r.top < innerHeight && r.bottom > 0) {
+      const p = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)));
+      gambar(Math.round(Math.min(1, p / 0.9) * (JUMLAH - 1)));
+      const n = p < 0.3 ? 0 : p < 0.66 ? 1 : 2;
+      langkah.forEach((l, i) => {
+        l.classList.toggle("aktif", i === n);
+        l.classList.toggle("lewat", i < n);
+      });
+    }
+    for (const g of geser) {
+      const b = g.parentElement.getBoundingClientRect();
+      if (b.top < innerHeight && b.bottom > 0) g.style.transform = `translateY(${(b.top + b.height / 2 - innerHeight / 2) * +g.dataset.geser}px)`;
+    }
+  });
+}
+addEventListener("scroll", jadwalkan, { passive: true });
+addEventListener("resize", jadwalkan);
+jadwalkan();
