@@ -46,7 +46,7 @@ button { cursor: pointer; }
 .hero { background: var(--coklat); padding: clamp(.7rem, 1.8vw, 1.6rem); }
 .bingkai {
   position: relative; overflow: hidden; background: var(--merah);
-  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: center;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 2.5rem; align-items: center;
   min-height: min(76vh, 720px); padding: 3rem clamp(1.8rem, 5vw, 5rem);
 }
 .bingkai::after {
@@ -130,7 +130,7 @@ dialog input, dialog select, dialog textarea { width: 100%; padding: .65rem .8re
 .kecil { font-size: 1rem; line-height: 1.45; color: var(--teks); }
 
 @media (max-width: 860px) {
-  .bingkai { grid-template-columns: minmax(0, 1fr); padding: 3rem 1.7rem 2rem; min-height: 0; }
+  .bingkai { grid-template-columns: minmax(0, 1fr); padding: 3rem 1.7rem 2rem; min-height: 0; gap: 0; }
   .hero-roti { margin: 1.2rem -.6rem 0; }
   .a2 { top: 5%; right: 9%; }
   .a1, .a3 { display: none; }
